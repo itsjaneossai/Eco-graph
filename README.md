@@ -38,7 +38,7 @@ npm start
 
 Open http://localhost:3030.
 
-The first run creates `data/ecograph.rl` and seeds seven clearly illustrative sample interactions only if the graph is empty. Later runs preserve existing data.
+The first run creates an empty `data/ecograph.rl` graph. EcoGraph does not seed synthetic interactions. Counts and recommendations appear only after real interactions are recorded. When upgrading from an earlier prototype, records explicitly marked as synthetic demo data are removed; real user-recorded interactions are preserved.
 
 ## Provider API keys and safety
 
@@ -61,7 +61,7 @@ The first run creates `data/ecograph.rl` and seeds seven clearly illustrative sa
 
 ## Limitations and data integrity
 
-- Sample records are synthetic demonstrations, not real user telemetry.
+- EcoGraph intentionally starts with no sample records. All displayed interaction counts, quality averages, token usage and recommendations come from records saved by the user.
 - Token usage is provider-measured only for supported API requests made through the playground. Manual activity can have an estimate or no token count.
 - Recommendations are only as useful as the quantity and quality of recorded outcomes. A small demo dataset is not statistically conclusive.
 - The project does not claim measured energy savings or carbon reductions.
