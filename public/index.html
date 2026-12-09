@@ -2,98 +2,165 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220">
-<title>EcoGraph — Understand your AI habits</title>
+<meta name="theme-color" content="#f5f6f2">
+<title>EcoGraph — AI efficiency agent</title>
 <style>
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8eef9;background:#0b1220;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 78% 0%,#172b46 0,transparent 34%),#0b1220;min-height:100vh}
-.shell{max-width:1180px;margin:auto;padding:28px 24px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:42px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em;font-size:18px}.mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#91e4bb,#45b9a0);display:grid;place-items:center;color:#09251f;font-size:19px}
-.status{font-size:12px;color:#a6e8ca;border:1px solid #285e4e;background:#143528;padding:8px 12px;border-radius:99px}
-.eyebrow{color:#79d8b1;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800;margin:0 0 12px}
-h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.06em;line-height:1.02;margin:0;max-width:820px}.sub{color:#9eacc0;line-height:1.7;max-width:760px;margin:17px 0 30px;font-size:15px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0}.panel,.stat{background:rgba(17,29,47,.86);border:1px solid #26374d;border-radius:17px}.stat{padding:18px}.stat span{display:block;color:#92a3ba;font-size:12px}.stat strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:8px}.stat small{display:block;color:#71849d;font-size:11px;margin-top:4px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{padding:22px}.panel h2{font-size:17px;letter-spacing:-.02em;margin:0 0 6px}.hint{font-size:12px;color:#8497ae;margin:0 0 18px;line-height:1.6}
-label{display:block;color:#a8b8cb;font-size:12px;margin:12px 0 7px}input,select,textarea{width:100%;background:#0c1727;border:1px solid #31445e;color:#e8eef9;padding:11px 12px;border-radius:10px;font:inherit;font-size:13px;outline:none}input:focus,select:focus,textarea:focus{border-color:#6ccfa8}textarea{min-height:92px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;background:#8ce0b7;color:#08241b;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer;margin-top:15px}.btn:hover{background:#a9f0cd}.btn:disabled{opacity:.6;cursor:wait}.secondary{background:#182b40;color:#dce9f7;border:1px solid #344b64}.secondary:hover{background:#223a54}
-.note{font-size:11px;line-height:1.55;color:#8194aa;margin:10px 0}.divider{height:1px;background:#293b51;margin:20px 0}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tab{background:#111e30;border:1px solid #293c55;color:#9db0c8;border-radius:9px;padding:8px 11px;font-size:11px;cursor:pointer}.tab.active{border-color:#64cba3;color:#a8edc8;background:#173329}
-.graphlist{display:grid;gap:9px;max-height:500px;overflow:auto}.item{padding:12px;border:1px solid #263a52;border-radius:12px;background:#0d1929}.itemtop{display:flex;justify-content:space-between;gap:12px}.item strong{font-size:13px}.item small{color:#8498b1;font-size:11px}.pill{font-size:10px;color:#a5eac7;background:#17372e;border-radius:99px;padding:4px 7px;height:max-content}.links{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.link{font-size:10px;color:#9ec6e8;background:#172a41;border-radius:7px;padding:5px 8px}.result{margin-top:16px;padding:15px;border:1px solid #285a4b;background:#102c27;border-radius:12px}.result b{color:#a3efc8}.result p{font-size:13px;line-height:1.65;color:#d2e3dc;white-space:pre-wrap;margin:9px 0}.usage{display:flex;gap:8px;flex-wrap:wrap}.usage span{font-size:11px;background:#17372e;padding:6px 9px;border-radius:8px;color:#b8f2d1}
-.error{color:#ffb3b3;font-size:12px;margin-top:10px}.empty{color:#8193aa;font-size:12px;padding:14px 0}.foot{color:#60748e;font-size:11px;margin-top:20px;line-height:1.7}
-@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.shell{padding:20px 15px 45px}.top{margin-bottom:30px}}
-@media(max-width:440px){.row{grid-template-columns:1fr}.status{font-size:10px}.stat{padding:14px}.stat strong{font-size:23px}}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#202820;background:#f5f6f2;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f5f6f2}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:232px minmax(0,1fr)}
+.sidebar{background:#17251f;color:#e8eee8;padding:25px 17px;display:flex;flex-direction:column;min-height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.04em;padding:0 9px 34px}
+.mark{width:31px;height:31px;border-radius:10px;background:#b7e5c8;color:#183426;display:grid;place-items:center;font-weight:900}
+.side-label{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:#82958a;padding:0 11px;margin:0 0 10px}
+.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#aebdb3;text-align:left;padding:11px 12px;border-radius:9px;font-size:13px}.nav button.active,.nav button:hover{background:#293c32;color:#eff8f1}.nav .ico{display:inline-block;width:24px;color:#a9d9bb}
+.side-bottom{margin-top:auto;border-top:1px solid #34473c;padding:18px 9px 0;color:#91a398;font-size:11px;line-height:1.6}
+.main{min-width:0;padding:28px clamp(20px,4vw,58px) 60px;max-width:1500px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:50px}
+.crumb{font-size:12px;color:#829087}.status{display:flex;align-items:center;gap:7px;font-size:11px;color:#426c53;background:#e4f2e7;border:1px solid #cce5d2;border-radius:99px;padding:8px 12px}.dot{width:7px;height:7px;background:#48a66a;border-radius:50%}
+.hero{max-width:790px;margin-bottom:28px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#46855e;margin:0 0 13px}
+h1{font-size:clamp(32px,4vw,49px);line-height:1.04;letter-spacing:-.065em;font-weight:700;margin:0;color:#202a23}.intro{font-size:14px;line-height:1.75;color:#77827a;max-width:670px;margin:15px 0 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:17px;align-items:start}
+.panel{background:#fff;border:1px solid #e5e9e2;border-radius:16px;padding:22px;box-shadow:0 5px 20px rgba(32,50,37,.035)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.panel h2{font-size:15px;letter-spacing:-.025em;margin:0}.muted{font-size:11px;color:#8b968d;line-height:1.6;margin:0 0 18px}
+.agent-tag{font-size:10px;color:#477b58;background:#eaf5ec;padding:6px 9px;border-radius:99px}
+label{display:block;font-size:11px;font-weight:650;color:#59665d;margin:14px 0 7px}
+input,select,textarea{width:100%;background:#fbfcfa;border:1px solid #dfe5dd;border-radius:9px;padding:12px 13px;color:#27332b;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#76b98a;box-shadow:0 0 0 3px rgba(118,185,138,.12)}
+textarea{min-height:132px;resize:vertical;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:0;border-radius:9px;padding:12px 16px;background:#234c35;color:white;font-weight:700;font-size:12px}.btn:hover{background:#306444}.btn:disabled{opacity:.55;cursor:wait}.btn-light{background:#eef4ee;color:#31533b;border:1px solid #dce9de}.btn-light:hover{background:#e2eee4}
+.primary-row{display:flex;align-items:center;gap:12px;margin-top:17px;flex-wrap:wrap}.privacy{font-size:10px;color:#929b93;line-height:1.5}
+.plan{margin-top:18px;border:1px solid #dce9de;border-radius:12px;background:#f8fbf7;padding:17px}.plan[hidden],.response[hidden]{display:none}
+.plan-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.plan-title strong{font-size:13px}.confidence{font-size:10px;padding:5px 8px;border-radius:99px;background:#e8f2e8;color:#4a7651}
+.plan p{font-size:12px;line-height:1.65;color:#67746a;margin:10px 0}.plan ol{padding-left:18px;margin:10px 0;color:#59665d;font-size:11px;line-height:1.8}
+.plan-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.response{margin-top:16px;padding:16px;border-radius:12px;background:#f2f7f2;border:1px solid #dce9de}.response h3{font-size:12px;margin:0 0 9px}.response p{font-size:12px;line-height:1.7;color:#4e5d52;white-space:pre-wrap;margin:0}
+.error{font-size:11px;color:#b44d45;margin-top:10px}.success{font-size:11px;color:#3d8053;margin-top:10px}
+.side-panel{display:grid;gap:14px}.mini-stat{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#f8faf7;border:1px solid #edf0eb;border-radius:11px;padding:13px}.metric span{display:block;font-size:10px;color:#89948b}.metric strong{display:block;font-size:22px;letter-spacing:-.05em;margin-top:6px}
+.insight{padding:14px;border:1px solid #e8ece6;border-radius:11px;margin-top:9px}.insight strong{font-size:12px}.insight p{font-size:11px;color:#849087;line-height:1.6;margin:6px 0 0}
+.activity{display:grid;gap:8px;max-height:300px;overflow:auto}.activity-item{padding:11px;border-radius:10px;background:#f8faf7;border:1px solid #edf0eb}.activity-item strong{display:block;font-size:11px;line-height:1.4}.activity-item span{display:block;color:#8b968d;font-size:10px;margin-top:5px}
+.foot{font-size:10px;color:#98a199;line-height:1.6;margin-top:24px}
+@media(max-width:980px){.app{grid-template-columns:68px minmax(0,1fr)}.sidebar{padding:20px 9px}.brand{padding:0 8px 30px}.brand-name,.side-label,.nav .nav-text,.side-bottom{display:none}.nav button{text-align:center;padding:12px 5px}.nav .ico{width:auto}.workspace{grid-template-columns:1fr}}
+@media(max-width:600px){.app{display:block}.sidebar{min-height:auto;height:58px;position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 14px}.brand{padding:0}.nav{display:flex}.nav button{padding:9px}.main{padding:24px 15px 45px}.topbar{margin-bottom:32px}.grid2{grid-template-columns:1fr}.panel{padding:17px}.hero h1{font-size:36px}}
 </style>
 </head>
 <body>
-<main class="shell">
-<header class="top"><div class="brand"><div class="mark">↗</div> EcoGraph</div><div class="status">● Relate graph connected</div></header>
-<p class="eyebrow">Understand your AI habits</p>
-<h1>Make better AI choices from what actually works.</h1>
-<p class="sub">EcoGraph remembers which models you use for different tasks and whether their answers help. Connect a provider to capture real token usage, or log activity manually without needing to know token counts. Relate connects the history and helps surface patterns.</p>
-
-<section class="stats">
-<div class="stat"><span>Recorded interactions</span><strong id="interactions">—</strong><small>Saved in your local Relate graph</small></div>
-<div class="stat"><span>Task categories</span><strong id="tasks">—</strong><small>Different kinds of work</small></div>
-<div class="stat"><span>Average result quality</span><strong id="quality">—</strong><small>User-rated, out of 5</small></div>
-<div class="stat"><span>Provider-measured tokens</span><strong id="measured">—</strong><small id="estimatedNote">Estimates are shown separately</small></div>
-</section>
-
-<section class="grid">
-<div class="panel">
-<h2>Try an AI request</h2>
-<p class="hint">Send a prompt through your own Gemini or OpenAI API key. The provider returns the answer and its usage metadata; EcoGraph records the measured token counts in Relate.</p>
-<form id="aiForm">
-<div class="row">
-<div><label for="provider">AI provider</label><select id="provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></div>
-<div><label for="model">Model ID</label><input id="model" value="gemini-3.8-flash" placeholder="e.g. gemini-3.8-flash" required></div>
-</div>
-<label for="apiKey">Provider API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your API key for this request only" required>
-<p class="note">Your key is sent to this server only to make the request. It is not saved in the graph or written to a project file. Use your own key and check your provider's pricing before running requests.</p>
-<label for="aiTask">What are you using AI for?</label><input id="aiTask" value="brainstorming" placeholder="e.g. coding, summarization" required>
-<label for="aiPrompt">Your prompt</label><textarea id="aiPrompt" placeholder="Ask the AI to do something useful…" required></textarea>
-<div class="row"><div><label for="aiQuality">How useful was the answer?</label><select id="aiQuality"><option value="5">5 — Excellent</option><option value="4" selected>4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Not useful</option></select></div><div><label>&nbsp;</label><button class="btn" id="runBtn" type="submit" style="width:100%">Run & track usage →</button></div></div>
-</form>
-<div class="error" id="aiError"></div>
-<div class="result" id="aiResult" hidden><b id="aiResultTitle">Response</b><div class="usage" id="usage"></div><p id="aiReply"></p></div>
-
-<div class="divider"></div>
-<h2>Log an AI interaction manually</h2>
-<p class="hint">For AI tools you use outside EcoGraph. Token counts are optional.</p>
-<form id="manualForm">
-<div class="row"><div><label for="manualTask">Task category</label><input id="manualTask" placeholder="e.g. coding" required></div><div><label for="manualModel">AI tool or model</label><input id="manualModel" placeholder="e.g. ChatGPT" required></div></div>
-<label for="manualDescription">What did you ask it to do?</label><textarea id="manualDescription" maxlength="600" placeholder="Briefly describe the task…" required></textarea>
-<div class="row"><div><label for="manualQuality">Result quality</label><select id="manualQuality"><option value="5">5 — Excellent</option><option value="4" selected>4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Not useful</option></select></div><div><label for="manualTokens">Token estimate (optional)</label><input id="manualTokens" type="number" min="1" max="100000" placeholder="Leave blank if unknown"></div></div>
-<button class="btn secondary" id="manualBtn" type="submit">Save manual activity</button><div class="error" id="manualError"></div>
-</form>
-</div>
-
-<div class="panel">
-<h2>What your history is teaching EcoGraph</h2>
-<p class="hint">Relate connects each interaction to its task, model and outcome. Recommendations are based on the history you have actually recorded.</p>
-<label for="recommendTask">Find a model for this kind of task</label><select id="recommendTask"><option value="">Choose a task</option></select>
-<button class="btn secondary" id="recommendBtn" type="button">Find my best-performing model</button>
-<div class="result" id="recommendResult" hidden><b id="recommendTitle">Graph insight</b><p id="recommendText"></p></div>
-<div class="divider"></div>
-<h2>Connected activity</h2>
-<div class="tabs"><button class="tab active" data-filter="all">All</button><button class="tab" data-filter="summarization">Summarization</button><button class="tab" data-filter="coding">Coding</button><button class="tab" data-filter="brainstorming">Brainstorming</button></div>
-<div class="graphlist" id="graphList"><div class="empty">Loading graph history…</div></div>
-<p class="foot">Demo entries are synthetic. Provider-measured token counts come from API responses. Manual entries may have no token count or an optional user estimate. EcoGraph does not monitor your other AI apps or claim measured energy/carbon savings.</p>
-</div>
-</section>
-<p class="foot">Built with Relate by Neo4j · Persistent local graph database · Independent Relate hackathon project. See the repository README for setup and reuse disclosures.</p>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="mark">↗</div><span class="brand-name">EcoGraph</span></div>
+  <p class="side-label">Workspace</p>
+  <nav class="nav">
+    <button class="active" data-view="agent"><span class="ico">✳</span><span class="nav-text"> AI Agent</span></button>
+    <button data-view="memory"><span class="ico">◈</span><span class="nav-text"> Graph memory</span></button>
+    <button data-view="activity"><span class="ico">↗</span><span class="nav-text"> Activity</span></button>
+  </nav>
+  <div class="side-bottom">Your AI work, connected.<br>Powered by Relate graph memory.</div>
+</aside>
+<main class="main">
+  <div class="topbar"><span class="crumb">Workspace / <b id="crumbName">AI Agent</b></span><span class="status"><i class="dot"></i> Relate memory connected</span></div>
+  <section class="hero">
+    <p class="eyebrow">Your personal AI efficiency agent</p>
+    <h1>Work smarter with the AI history you already have.</h1>
+    <p class="intro">Tell EcoGraph what you need to do. It checks what has worked before, recommends an approach, and waits for your approval before running it. Every result helps it learn.</p>
+  </section>
+  <section class="workspace">
+    <div class="panel" id="agentPanel">
+      <div class="panel-head"><h2>What are we working on?</h2><span class="agent-tag">Human approval enabled</span></div>
+      <p class="muted">Start with the outcome you want. EcoGraph will use your graph history to prepare a recommendation.</p>
+      <form id="agentForm">
+        <label for="goal">Describe your task</label>
+        <textarea id="goal" maxlength="12000" placeholder="e.g. Review this React component, find the bug, and explain a safe fix..." required></textarea>
+        <div class="grid2">
+          <div><label for="taskType">Task category</label><select id="taskType"><option value="coding">Coding</option><option value="summarization">Summarization</option><option value="brainstorming">Brainstorming</option><option value="research">Research</option><option value="writing">Writing</option><option value="analysis">Analysis</option></select></div>
+          <div><label for="provider">Execution provider</label><select id="provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></div>
+        </div>
+        <div class="grid2">
+          <div><label for="apiKey">Your provider API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Used for this run only"></div>
+          <div><label for="model">Model ID</label><input id="model" value="gemini-3.8-flash" required></div>
+        </div>
+        <label for="quality">How should EcoGraph rate the result?</label>
+        <select id="quality"><option value="5">5 — Excellent</option><option value="4" selected>4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Not useful</option></select>
+        <div class="primary-row"><button class="btn" id="planBtn" type="submit">Prepare my approach →</button><span class="privacy">Your API key is sent to your local EcoGraph server for the request. It is not stored in Relate.</span></div>
+      </form>
+      <div class="error" id="planError"></div>
+      <div class="plan" id="planCard" hidden>
+        <div class="plan-title"><strong>EcoGraph's proposed approach</strong><span class="confidence" id="confidence">Evidence pending</span></div>
+        <p id="reasoning"></p>
+        <ol id="steps"></ol>
+        <div class="plan-actions"><button class="btn" id="approveBtn" type="button">Approve & run task</button><button class="btn btn-light" id="reviseBtn" type="button">Revise task</button></div>
+      </div>
+      <div class="response" id="responseCard" hidden><h3 id="responseTitle">Task result</h3><p id="responseText"></p><div class="success" id="savedMessage"></div></div>
+      <div class="error" id="runError"></div>
+    </div>
+    <aside class="side-panel">
+      <div class="panel">
+        <div class="panel-head"><h2>What EcoGraph remembers</h2><span class="agent-tag">Live graph</span></div>
+        <div class="mini-stat">
+          <div class="metric"><span>Interactions</span><strong id="interactions">—</strong></div>
+          <div class="metric"><span>Task types</span><strong id="tasks">—</strong></div>
+          <div class="metric"><span>Average quality</span><strong id="qualityMetric">—</strong></div>
+          <div class="metric"><span>Measured tokens</span><strong id="measured">—</strong></div>
+        </div>
+        <p class="foot" id="estimatedNote">Loading graph memory…</p>
+      </div>
+      <div class="panel">
+        <h2>Patterns from your history</h2>
+        <p class="muted">Recommendations are based on outcomes you have recorded, not universal model rankings.</p>
+        <div id="patterns"><div class="insight"><strong>Learning your preferences</strong><p>As you record more work, patterns will appear here.</p></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Recent work</h2><button class="btn btn-light" id="refreshBtn" type="button">Refresh</button></div>
+        <div class="activity" id="activityList"><p class="muted">Loading activity…</p></div>
+      </div>
+    </aside>
+  </section>
+  <p class="foot">EcoGraph does not monitor other AI apps. Synthetic demo history is labelled as illustrative. Provider-measured tokens are only captured for supported API requests made through this workspace; manual estimates remain separate.</p>
 </main>
+</div>
 <script>
-const $=id=>document.getElementById(id);let graphRows=[];
+const $=id=>document.getElementById(id);let latestPlan=null;
 const fmt=n=>Number(n||0).toLocaleString();
 async function request(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");return d;}
-function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function loadSummary(){const d=await request("/api/summary");$("interactions").textContent=fmt(d.interactions);$("tasks").textContent=fmt(d.taskCount);$("quality").textContent=Number(d.avgQuality||0).toFixed(1)+"/5";$("measured").textContent=fmt(d.measuredTokens);$("estimatedNote").textContent=fmt(d.estimatedTokens)+" estimated tokens recorded separately";$("recommendTask").innerHTML='<option value="">Choose a task</option>'+d.taskTypes.map(t=>'<option value="'+escapeHtml(t)+'">'+escapeHtml(t)+'</option>').join("");}
-async function loadGraph(filter="all"){const d=await request("/api/graph");graphRows=d.rows||[];const rows=filter==="all"?graphRows:graphRows.filter(r=>r.task===filter);$("graphList").innerHTML=rows.length?rows.map(r=>{const tokenLabel=r.tokenSource==="provider"?"Measured "+fmt(r.totalTokens)+" tokens":r.tokenSource==="estimate"?"~"+fmt(r.estimatedTokens)+" estimated tokens":"Token count unavailable";return '<article class="item"><div class="itemtop"><strong>'+escapeHtml(r.prompt)+'</strong><span class="pill">Quality '+escapeHtml(r.quality)+'/5</span></div><div class="links"><span class="link">Task · '+escapeHtml(r.task)+'</span><span class="link">Model · '+escapeHtml(r.model)+'</span><span class="link">'+tokenLabel+'</span></div></article>';}).join(""):'<div class="empty">No interactions in this category yet.</div>';}
-function refresh(){return Promise.all([loadSummary(),loadGraph(document.querySelector(".tab.active").dataset.filter)]);}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");loadGraph(b.dataset.filter).catch(e=>$("manualError").textContent=e.message);}));
+async function loadMemory(){
+ const [s,g]=await Promise.all([request("/api/summary"),request("/api/graph")]);
+ $("interactions").textContent=fmt(s.interactions);$("tasks").textContent=fmt(s.taskCount);$("qualityMetric").textContent=Number(s.avgQuality||0).toFixed(1)+"/5";$("measured").textContent=fmt(s.measuredTokens);$("estimatedNote").textContent=fmt(s.estimatedTokens)+" estimated tokens recorded separately";
+ const taskRows=s.taskRows||[];const modelRows=s.modelRows||[];
+ $("patterns").innerHTML=taskRows.length?taskRows.slice(0,4).map(t=>'<div class="insight"><strong>'+safe(t.taskType)+' · '+fmt(t.runs)+' recorded runs</strong><p>EcoGraph has connected this task category to model and outcome history in Relate.</p></div>').join(""):'<div class="insight"><strong>No patterns yet</strong><p>Record work to build your graph memory.</p></div>';
+ $("activityList").innerHTML=(g.rows||[]).slice(0,6).map(x=>'<div class="activity-item"><strong>'+safe(x.prompt)+'</strong><span>'+safe(x.task)+' · '+safe(x.model)+' · quality '+safe(x.quality)+'/5</span></div>').join("")||'<p class="muted">No recorded activity yet.</p>';
+}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("provider").addEventListener("change",()=>{$("model").value=$("provider").value==="gemini"?"gemini-3.8-flash":"gpt-4.1";});
-$("aiForm").addEventListener("submit",async e=>{e.preventDefault();$("aiError").textContent="";$("aiResult").hidden=true;$("runBtn").disabled=true;$("runBtn").textContent="Waiting for provider…";try{const d=await request("/api/ai/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:$("provider").value,apiKey:$("apiKey").value,model:$("model").value,taskType:$("aiTask").value,prompt:$("aiPrompt").value,quality:Number($("aiQuality").value)})});$("aiResult").hidden=false;$("aiResultTitle").textContent=d.provider+" response · "+d.model;$("usage").innerHTML='<span>Input · '+fmt(d.usage.inputTokens)+'</span><span>Output · '+fmt(d.usage.outputTokens)+'</span><span>Total · '+fmt(d.usage.totalTokens)+'</span>';$("aiReply").textContent=d.reply||"The provider returned no text response."; $("apiKey").value="";await refresh();}catch(err){$("aiError").textContent=err.message;}finally{$("runBtn").disabled=false;$("runBtn").textContent="Run & track usage →";}});
-$("manualForm").addEventListener("submit",async e=>{e.preventDefault();$("manualError").textContent="";$("manualBtn").disabled=true;try{await request("/api/interactions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({taskType:$("manualTask").value,model:$("manualModel").value,prompt:$("manualDescription").value,quality:Number($("manualQuality").value),estimatedTokens:$("manualTokens").value||null})});$("manualDescription").value="";$("manualTokens").value="";await refresh();$("manualError").textContent="Saved to your Relate graph.";}catch(err){$("manualError").textContent=err.message;}finally{$("manualBtn").disabled=false;}});
-$("recommendBtn").addEventListener("click",async()=>{const task=$("recommendTask").value;if(!task){$("recommendResult").hidden=false;$("recommendTitle").textContent="Choose a task first";$("recommendText").textContent="Select a task category to inspect its history.";return;}try{const d=await request("/api/recommendations?taskType="+encodeURIComponent(task));$("recommendResult").hidden=false;$("recommendTitle").textContent=d.recommendation?"Best-performing model in your history: "+d.recommendation:"Not enough history yet";$("recommendText").textContent=d.explanation;}catch(e){$("recommendResult").hidden=false;$("recommendText").textContent=e.message;}});
-refresh().catch(e=>{$("manualError").textContent="Could not load the graph: "+e.message;});
+$("agentForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("planError").textContent="";$("runError").textContent="";$("planCard").hidden=true;$("responseCard").hidden=true;$("planBtn").disabled=true;$("planBtn").textContent="Checking graph memory…";
+ try{
+  latestPlan=await request("/api/agent/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goal:$("goal").value,taskType:$("taskType").value})});
+  $("reasoning").textContent=latestPlan.reasoning;
+  $("confidence").textContent=latestPlan.confidence+" evidence · "+latestPlan.evidenceRuns+" successful runs";
+  $("steps").innerHTML=latestPlan.steps.map(s=>"<li>"+safe(s)+"</li>").join("");
+  $("planCard").hidden=false;
+ }catch(err){$("planError").textContent=err.message;}
+ finally{$("planBtn").disabled=false;$("planBtn").textContent="Prepare my approach →";}
+});
+$("approveBtn").addEventListener("click",async()=>{
+ $("runError").textContent="";$("approveBtn").disabled=true;$("approveBtn").textContent="Running approved task…";
+ try{
+  const result=await request("/api/ai/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:$("provider").value,apiKey:$("apiKey").value,model:$("model").value,taskType:$("taskType").value,prompt:$("goal").value,quality:Number($("quality").value)})});
+  $("apiKey").value="";$("responseTitle").textContent="Completed · "+result.model+" · "+fmt(result.usage.totalTokens)+" measured tokens";
+  $("responseText").textContent=result.reply||"The provider returned no text response.";
+  $("savedMessage").textContent="Result usage and your quality rating have been saved to Relate. EcoGraph can now use this outcome in future recommendations.";
+  $("responseCard").hidden=false;$("planCard").hidden=true;await loadMemory();
+ }catch(err){$("runError").textContent=err.message;}
+ finally{$("approveBtn").disabled=false;$("approveBtn").textContent="Approve & run task";}
+});
+$("reviseBtn").addEventListener("click",()=>{$("goal").focus();$("planCard").hidden=true;});
+$("refreshBtn").addEventListener("click",()=>loadMemory().catch(e=>{$("planError").textContent=e.message;}));
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+ const name=b.dataset.view;$("crumbName").textContent=name==="agent"?"AI Agent":name==="memory"?"Graph memory":"Activity";
+ if(name!=="agent"){$("planError").textContent=name==="memory"?"Your graph memory is summarized in the right panel.":"Your recent recorded work is listed in the right panel."; }
+}));
+loadMemory().catch(e=>{$("planError").textContent="Could not load Relate memory: "+e.message;});
 </script>
-</body></html>
+</body>
+</html>
