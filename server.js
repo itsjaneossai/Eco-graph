@@ -191,7 +191,7 @@ app.post("/api/ai/run", async (req, res) => {
   };
   const responseStyle = String(req.body.responseStyle || "balanced");
   if (!Object.hasOwn(responseStyles, responseStyle)) return res.status(400).json({ error: "Choose a valid response style." });
-  const executionPrompt = prompt + "\\n\\nResponse preference: " + responseStyles[responseStyle];
+  const executionPrompt = prompt + "\n\nResponse preference: " + responseStyles[responseStyle];
 
   try {
     let reply = "";
