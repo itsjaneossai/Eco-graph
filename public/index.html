@@ -44,7 +44,34 @@ textarea{min-height:132px;resize:vertical;line-height:1.6}
 .graph-wrap{overflow-x:auto;border:1px solid #e8ece6;border-radius:12px;background:#fbfcfa;padding:12px;margin-top:16px}.graph-svg{display:block;min-width:850px;width:100%;height:auto}.graph-svg .edge{stroke:#cbd8cc;stroke-width:1.7}.graph-svg .node{cursor:pointer;stroke-width:2}.graph-svg .node-label{font-size:11px;fill:#35463a;pointer-events:none}.graph-svg .node-sub{font-size:9px;fill:#849087;pointer-events:none}.graph-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:#748076;margin-top:12px}.graph-legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c)}.graph-detail{margin-top:12px;padding:12px;border-radius:10px;background:#f4f7f3;border:1px solid #e6ece4;font-size:11px;color:#667269;line-height:1.6}.graph-detail strong{color:#2b3a30}.graph-empty{padding:24px;text-align:center;border:1px dashed #dce5dc;border-radius:12px;color:#829087;font-size:12px}
 @media(max-width:980px){.app{grid-template-columns:68px minmax(0,1fr)}.sidebar{padding:20px 9px}.brand{padding:0 8px 30px}.brand-name,.side-label,.nav .nav-text,.side-bottom{display:none}.nav button{text-align:center;padding:12px 5px}.nav .ico{width:auto}.workspace{grid-template-columns:1fr}}
 @media(max-width:600px){.app{display:block}.sidebar{min-height:auto;height:58px;position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 14px}.brand{padding:0}.nav{display:flex}.nav button{padding:9px}.main{padding:24px 15px 45px}.topbar{margin-bottom:32px}.grid2{grid-template-columns:1fr}.panel{padding:17px}.hero h1{font-size:36px}}
-body{font-size:15px}.nav button{font-size:14px;padding:13px 12px}.crumb,.status{font-size:13px}.eyebrow{font-size:12px}h1{font-size:clamp(36px,4.3vw,54px)}.intro{font-size:16px}.panel{padding:26px}.panel h2{font-size:18px}.muted{font-size:13px}label{font-size:13px}input,select,textarea{font-size:15px;padding:14px 15px}textarea{min-height:170px}.btn{font-size:14px;padding:14px 19px}.privacy,.foot{font-size:12px}.plan p{font-size:14px}.plan ol{font-size:13px}.activity-item strong{font-size:13px}.activity-item span{font-size:12px}@media(max-width:1300px){.workspace{grid-template-columns:1fr!important}.main{max-width:none}} </style>
+body{font-size:15px}.nav button{font-size:14px;padding:13px 12px}.crumb,.status{font-size:13px}.eyebrow{font-size:12px}h1{font-size:clamp(36px,4.3vw,54px)}.intro{font-size:16px}.panel{padding:26px}.panel h2{font-size:18px}.muted{font-size:13px}label{font-size:13px}input,select,textarea{font-size:15px;padding:14px 15px}textarea{min-height:170px}.btn{font-size:14px;padding:14px 19px}.privacy,.foot{font-size:12px}.plan p{font-size:14px}.plan ol{font-size:13px}.activity-item strong{font-size:13px}.activity-item span{font-size:12px}@media(max-width:1300px){.workspace{grid-template-columns:1fr!important}.main{max-width:none}} 
+/* Polished AI response renderer */
+.response{background:#fff;padding:0;overflow:hidden;border-color:#dfe8df}
+.response-head{padding:16px 18px;background:#f5f8f4;border-bottom:1px solid #e5ebe3;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.response-head h3{font-size:14px;margin:0}
+.response-meta{font-size:11px;color:#748176}
+.response-body{padding:20px 20px 12px;color:#344238;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.response-body h1,.response-body h2,.response-body h3{font-size:17px;line-height:1.35;letter-spacing:-.025em;margin:20px 0 9px;color:#24372a}
+.response-body h1:first-child,.response-body h2:first-child,.response-body h3:first-child{margin-top:0}
+.response-body p{font-size:14px;line-height:1.8;color:#435248;margin:0 0 13px;white-space:normal}
+.response-body ul,.response-body ol{padding-left:23px;margin:8px 0 16px;color:#435248}
+.response-body li{padding-left:3px;margin:4px 0;line-height:1.7}
+.response-body blockquote{margin:12px 0;padding:10px 15px;border-left:3px solid #8bb99a;background:#f5f8f4;color:#5d6d61}
+.response-body code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf2ed;border-radius:5px;padding:2px 5px;font-size:.9em;color:#315a3e}
+.code-card{margin:14px 0 18px;border:1px solid #dfe6df;border-radius:11px;overflow:hidden;background:#17231c}
+.code-toolbar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#223329;color:#c6d8ca;font-size:10px}
+.code-toolbar button{border:1px solid #53695a;background:#304638;color:#f2f7f2;border-radius:6px;padding:5px 9px;font-size:10px}
+.code-card pre{margin:0;padding:16px;overflow:auto;color:#e8f0e9;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+.code-card pre code{background:none;color:inherit;padding:0;font:inherit}
+.response-table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:12px;display:block;overflow-x:auto}
+.response-table th,.response-table td{border:1px solid #e2e9e1;padding:9px 11px;text-align:left;white-space:normal}
+.response-table th{background:#f1f6f0;color:#334b39}
+.response-footer{padding:13px 18px;border-top:1px solid #e8ede7;background:#fbfcfa}
+.response-footer .success{margin:0 0 10px;font-size:12px}
+#ratingArea{padding-top:8px}
+#ratingArea label{margin-top:8px}
+@media(max-width:600px){.response-body{padding:15px}.response-body p{font-size:13px}.code-card pre{font-size:11px}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -74,13 +101,13 @@ body{font-size:15px}.nav button{font-size:14px;padding:13px 12px}.crumb,.status{
         <textarea id="goal" maxlength="12000" placeholder="e.g. Review this React component, find the bug, and explain a safe fix..." required></textarea>
         <div class="grid2">
           <div><label for="taskType">Task category</label><select id="taskType"><option value="coding">Coding</option><option value="summarization">Summarization</option><option value="brainstorming">Brainstorming</option><option value="research">Research</option><option value="writing">Writing</option><option value="analysis">Analysis</option></select></div>
-          <div><label for="provider">Execution provider</label><select id="provider"><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="gemini">Google Gemini</option><option value="openai">OpenAI · paid API</option><option value="sambanova">SambaNova</option></select></div>
+          <div><label for="provider">Execution provider</label><select id="provider"><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="gemini">Google Gemini</option><option value="openai">OpenAI · paid API</option><option value="sambanova">SambaNova</option><option value="cerebras">Cerebras</option><option value="mistral">Mistral</option><option value="together">Together AI</option></select></div>
         </div>
         <div class="grid2">
           <div><label for="apiKey">Your provider API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Used for this run only"></div>
           <div><label for="model">Model ID</label><input id="model" value="openai/gpt-oss-120b" required></div>
         </div>
-        <div class="primary-row"><button class="btn" id="planBtn" type="submit">Prepare my approach →</button><span class="privacy">Your API key is sent to your local EcoGraph server for the request. It is not stored in Relate.</span></div>
+        <label for="responseStyle">Response style</label><select id="responseStyle"><option value="balanced">Balanced · clear explanation</option><option value="concise">Concise · short and direct</option><option value="detailed">Detailed · explain thoroughly</option><option value="steps">Step-by-step · numbered instructions</option><option value="code">Code-first · code before explanation</option><option value="creative">Creative · explore alternatives</option></select>\n        <div class="primary-row"><button class="btn" id="planBtn" type="submit">Prepare my approach →</button><span class="privacy">Your API key is sent to your local EcoGraph server for the request. It is not stored in Relate.</span></div>
       </form>
       <div class="error" id="planError"></div>
       <div class="plan" id="planCard" hidden>
@@ -90,7 +117,7 @@ body{font-size:15px}.nav button{font-size:14px;padding:13px 12px}.crumb,.status{
         <ol id="steps"></ol>
         <div class="plan-actions"><button class="btn" id="approveBtn" type="button">Approve & run task</button><button class="btn btn-light" id="reviseBtn" type="button">Revise task</button></div>
       </div>
-      <div class="response" id="responseCard" hidden><h3 id="responseTitle">Task result</h3><p id="responseText"></p><div class="success" id="savedMessage"></div><div id="ratingArea" hidden><label for="qualityAfter">How useful was this result?</label><select id="qualityAfter"><option value="5">5 — Excellent</option><option value="4" selected>4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Not useful</option></select><button class="btn" id="saveRatingBtn" type="button">Save rating to graph</button><div class="success" id="ratingStatus"></div></div></div>
+      <div class="response" id="responseCard" hidden><div class="response-head"><h3 id="responseTitle">Task result</h3><span class="response-meta" id="responseMeta"></span></div><div class="response-body" id="responseText"></div><div class="response-footer"><div class="success" id="savedMessage"></div><div id="ratingArea" hidden><label for="qualityAfter">How useful was this result?</label><select id="qualityAfter"><option value="5">5 — Excellent</option><option value="4" selected>4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Not useful</option></select><button class="btn" id="saveRatingBtn" type="button">Save rating to graph</button><div class="success" id="ratingStatus"></div></div></div>
       <div class="error" id="runError"></div>
     </div>
     <aside class="side-panel">
@@ -146,7 +173,36 @@ function renderGraph(rows){
  host.querySelectorAll(".node").forEach(n=>n.addEventListener("click",()=>{const kind=n.dataset.kind,i=Number(n.dataset.index);let d;if(kind==="Interaction"||kind==="Outcome"){const r=rows[i];d='<strong>'+kind+'</strong><br>Task: '+safe(r.task)+'<br>Model: '+safe(r.model)+'<br>Quality: '+safe(r.quality)+'/5<br>Usage source: '+safe(r.tokenSource||"Not specified")+'<br>Tokens: '+safe(r.totalTokens??r.estimatedTokens??"Not recorded")+'<br>Description: '+safe(r.prompt||"");}else if(kind==="User")d='<strong>User node</strong><br>Your recorded interactions connect to task, model and outcome records.';else d='<strong>'+kind+' node</strong><br>'+safe(n.dataset.value);$("graphDetail").innerHTML=d;}));
 }
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-const providerModels={gemini:"gemini-3.8-flash",openai:"gpt-4.1",groq:"openai/gpt-oss-120b",openrouter:"openrouter/free",sambanova:"Meta-Llama-3.3-70B-Instruct"};$("provider").addEventListener("change",()=>{$("model").value=providerModels[$("provider").value]||"";});
+const providerModels={gemini:"gemini-3.8-flash",openai:"gpt-4.1",groq:"openai/gpt-oss-120b",openrouter:"openrouter/free",sambanova:"Meta-Llama-3.3-70B-Instruct",cerebras:"llama-3.3-70b",mistral:"mistral-small-latest",together:"meta-llama/Meta-Llama-3.3-70B-Instruct-Turbo"};
+$("provider").addEventListener("change",()=>{$("model").value=providerModels[$("provider").value]||"";});
+function renderMarkdown(source){
+ const lines=String(source||"").replace(/\r/g,"").split("\n");let out=[],paragraph=[],listType=null,listItems=[];
+ const inline=s=>safe(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ const flushP=()=>{if(paragraph.length){out.push("<p>"+inline(paragraph.join(" "))+"</p>");paragraph=[];}};
+ const flushList=()=>{if(listItems.length){const tag=listType==="ol"?"ol":"ul";out.push("<"+tag+">"+listItems.map(x=>"<li>"+inline(x)+"</li>").join("")+"</"+tag+">");listItems=[];listType=null;}};
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  if(line.trim().startsWith("```")){
+   flushP();flushList();const lang=line.trim().slice(3).trim()||"text";let code=[];i++;
+   while(i<lines.length&&!lines[i].trim().startsWith("```")){code.push(lines[i]);i++;}
+   out.push('<div class="code-card"><div class="code-toolbar"><span>'+safe(lang)+'</span><button type="button" data-copy-code>Copy code</button></div><pre><code>'+safe(code.join("\n"))+'</code></pre></div>');continue;
+  }
+  if(!line.trim()){flushP();flushList();continue;}
+  if(/^\|.*\|$/.test(line.trim())&&i+1<lines.length&&/^\|?\s*:?-{3,}/.test(lines[i+1].trim())){
+   flushP();flushList();const cells=x=>x.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());const heads=cells(line);i+=2;let rows=[];
+   while(i<lines.length&&/^\|.*\|$/.test(lines[i].trim())){rows.push(cells(lines[i]));i++;}
+   i--;out.push('<table class="response-table"><thead><tr>'+heads.map(c=>"<th>"+inline(c)+"</th>").join("")+'</tr></thead><tbody>'+rows.map(r=>"<tr>"+heads.map((_,j)=>"<td>"+inline(r[j]||"")+"</td>").join("")+"</tr>").join("")+"</tbody></table>');continue;
+  }
+  const heading=line.match(/^(#{1,3})\s+(.+)/);if(heading){flushP();flushList();const n=heading[1].length;out.push("<h"+n+">"+inline(heading[2])+"</h"+n+">");continue;}
+  const bullet=line.match(/^\s*[-*+]\s+(.+)/),number=line.match(/^\s*\d+[.)]\s+(.+)/);
+  if(bullet||number){flushP();const nextType=number?"ol":"ul";if(listType&&listType!==nextType)flushList();listType=nextType;listItems.push((bullet||number)[1]);continue;}
+  if(/^>\s?/.test(line)){flushP();flushList();out.push("<blockquote>"+inline(line.replace(/^>\s?/,""))+"</blockquote>");continue;}
+  paragraph.push(line.trim());
+ }
+ flushP();flushList();return out.join("")||"<p>The provider returned an empty response.</p>";
+}
+$("responseText").addEventListener("click",async e=>{const b=e.target.closest("[data-copy-code]");if(!b)return;const code=b.closest(".code-card").querySelector("code").textContent;try{await navigator.clipboard.writeText(code);b.textContent="Copied";setTimeout(()=>b.textContent="Copy code",1400);}catch{b.textContent="Select code to copy";}});
+
 $("agentForm").addEventListener("submit",async e=>{
  e.preventDefault();$("planError").textContent="";$("runError").textContent="";$("planCard").hidden=true;$("responseCard").hidden=true;$("planBtn").disabled=true;$("planBtn").textContent="Checking graph memory…";
  try{
@@ -162,7 +218,7 @@ $("agentForm").addEventListener("submit",async e=>{
 $("approveBtn").addEventListener("click",async()=>{
  $("runError").textContent="";$("approveBtn").disabled=true;$("approveBtn").textContent="Running approved task…";
  try{
-  const result=await request("/api/ai/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:$("provider").value,apiKey:$("apiKey").value,model:$("model").value,taskType:$("taskType").value,prompt:$("goal").value})});
+  const result=await request("/api/ai/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:$("provider").value,apiKey:$("apiKey").value,model:$("model").value,taskType:$("taskType").value,prompt:$("goal").value,responseStyle:$("responseStyle").value})});
   $("apiKey").value="";lastInteractionId=result.interactionId;$("responseTitle").textContent="Completed · "+result.provider+" / "+result.model+" · "+fmt(result.usage.totalTokens)+" measured tokens";
   $("responseText").textContent=result.reply||"The provider returned no text response.";
   $("savedMessage").textContent="Measured usage saved to Relate. Rate the response below to complete this learning record.";
