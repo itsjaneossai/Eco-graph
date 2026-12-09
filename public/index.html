@@ -176,13 +176,13 @@ $("reviseBtn").addEventListener("click",()=>{$("goal").focus();$("planCard").hid
 $("refreshBtn").addEventListener("click",async()=>{const b=$("refreshBtn");b.disabled=true;b.textContent="Refreshing…";$("activityError").textContent="";try{await loadMemory();$("activityError").textContent="History refreshed from Relate.";}catch(e){$("activityError").textContent="Could not refresh history: "+e.message;}finally{b.disabled=false;b.textContent="Refresh";}});
 function setView(name){
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===name));
- $("crumbName").textContent=name==="agent"?"AI Agent":name==="memory"?"Graph memory":"Activity";
+ const copy={agent:["AI Agent","Your personal AI efficiency agent","Work smarter with the AI history you already have.","Tell EcoGraph what you need to do. It checks what has worked before, recommends an approach, and waits for your approval before running it. Every result helps it learn."],memory:["Graph memory","Your AI work, connected","See how your AI work connects.","Explore the tasks, models and outcomes EcoGraph has actually recorded in Relate. Select a node to inspect the record behind it."],activity:["Activity","Your recorded AI activity","A history of the work you have logged.","Review recent interactions saved to your Relate graph. Refresh to load the latest records."]}[name];
+ $("crumbName").textContent=copy[0];$("heroEyebrow").textContent=copy[1];$("heroTitle").textContent=copy[2];$("heroIntro").textContent=copy[3];
  $("agentPanel").style.display=name==="agent"?"block":"none";
  $("summaryPanel").style.display=(name==="agent"||name==="memory")?"block":"none";
  $("patternsPanel").style.display=name==="memory"?"block":"none";
  $("activityPanel").style.display=name==="activity"?"block":"none";
- const side=$("summaryPanel").parentElement;
- side.style.gridTemplateColumns=name==="memory"?"repeat(2,minmax(0,1fr))":"1fr";
+ const side=$("summaryPanel").parentElement;side.style.gridTemplateColumns="1fr";
  $("agentPanel").parentElement.style.gridTemplateColumns=name==="agent"?"minmax(0,1.55fr) minmax(260px,.8fr)":"1fr";
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
