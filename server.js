@@ -175,7 +175,7 @@ app.post("/api/ai/run", async (req, res) => {
   const model = String(req.body.model || "").trim();
   const prompt = String(req.body.prompt || "").trim();
   const taskType = String(req.body.taskType || "").trim().toLowerCase();
-  if (!["gemini", "openai", "groq", "openrouter", "sambanova"].includes(provider)) return res.status(400).json({ error: "Choose a supported AI provider." });
+  if (!["gemini", "openai", "groq", "openrouter", "sambanova", "cerebras", "mistral", "together"].includes(provider)) return res.status(400).json({ error: "Choose a supported AI provider." });
   if (!apiKey || apiKey.length > 500) return res.status(400).json({ error: "Enter a valid provider API key." });
   if (!model || model.length > 100 || !prompt || prompt.length > 12000 || !taskType || taskType.length > 60) {
     return res.status(400).json({ error: "Model, task category and a prompt (up to 12,000 characters) are required." });
@@ -191,7 +191,7 @@ app.post("/api/ai/run", async (req, res) => {
         encodeURIComponent(model) + ":generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        body: JSON.stringify({ contents: [{ parts: [{ text: executionPrompt }] }] }),
         signal: AbortSignal.timeout(150000)
       });
       const data = await response.json();
@@ -211,7 +211,7 @@ app.post("/api/ai/run", async (req, res) => {
       const response = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
-        body: JSON.stringify({ model, input: prompt, store: false }),
+        body: JSON.stringify({ model, input: executionPrompt, store: false }),
         signal: AbortSignal.timeout(90000)
       });
       const data = await response.json();
@@ -238,7 +238,7 @@ app.post("/api/ai/run", async (req, res) => {
           "Authorization": "Bearer " + apiKey,
           ...(provider === "openrouter" ? { "HTTP-Referer": "http://localhost:3030", "X-Title": "EcoGraph" } : {})
         },
-        body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }] }),
+        body: JSON.stringify({ model, messages: [{ role: "user", content: executionPrompt }] }),
         signal: AbortSignal.timeout(120000)
       });
       const data = await response.json();
