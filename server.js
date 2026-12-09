@@ -174,9 +174,9 @@ app.post("/api/ai/run", async (req, res) => {
   const model = String(req.body.model || "").trim();
   const prompt = String(req.body.prompt || "").trim();
   const taskType = String(req.body.taskType || "").trim().toLowerCase();
-  const quality = Number(req.body.quality || 4);
+  const quality = null;
 
-  if (!["gemini", "openai"].includes(provider)) return res.status(400).json({ error: "Choose Gemini or OpenAI." });
+  if (!["gemini", "openai", "groq", "openrouter", "sambanova"].includes(provider)) return res.status(400).json({ error: "Choose a supported AI provider." });
   if (!apiKey || apiKey.length > 500) return res.status(400).json({ error: "Enter a valid provider API key." });
   if (!model || model.length > 100 || !prompt || prompt.length > 12000 || !taskType || taskType.length > 60) {
     return res.status(400).json({ error: "Model, task category and a prompt (up to 12,000 characters) are required." });
@@ -209,7 +209,7 @@ app.post("/api/ai/run", async (req, res) => {
         totalTokens: Number(meta.totalTokenCount || 0)
       };
       actualModel = data.modelVersion || model;
-    } else {
+    } else if (provider === "openai") {
       const response = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
@@ -218,12 +218,39 @@ app.post("/api/ai/run", async (req, res) => {
       });
       const data = await response.json();
       if (!response.ok) return res.status(response.status >= 500 ? 502 : response.status).json({
-        error: data.error?.message || "OpenAI could not complete the request. Check the API key, model and API access."
+        error: data.error?.message || "OpenAI could not complete the request. Check the API key and API billing."
       });
       reply = extractOpenAIText(data);
       usage = {
         inputTokens: Number(data.usage?.input_tokens || 0),
         outputTokens: Number(data.usage?.output_tokens || 0),
+        totalTokens: Number(data.usage?.total_tokens || 0)
+      };
+      actualModel = data.model || model;
+    } else {
+      const baseUrls = {
+        groq: "https://api.groq.com/openai/v1",
+        openrouter: "https://openrouter.ai/api/v1",
+        sambanova: "https://api.sambanova.ai/v1"
+      };
+      const response = await fetch(baseUrls[provider] + "/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + apiKey,
+          ...(provider === "openrouter" ? { "HTTP-Referer": "http://localhost:3030", "X-Title": "EcoGraph" } : {})
+        },
+        body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }] }),
+        signal: AbortSignal.timeout(120000)
+      });
+      const data = await response.json();
+      if (!response.ok) return res.status(response.status >= 500 ? 502 : response.status).json({
+        error: data.error?.message || provider + " could not complete the request. Check the key, model access, rate limits and billing."
+      });
+      reply = data.choices?.[0]?.message?.content || "";
+      usage = {
+        inputTokens: Number(data.usage?.prompt_tokens || data.usage?.input_tokens || 0),
+        outputTokens: Number(data.usage?.completion_tokens || data.usage?.output_tokens || 0),
         totalTokens: Number(data.usage?.total_tokens || 0)
       };
       actualModel = data.model || model;
@@ -234,20 +261,43 @@ app.post("/api/ai/run", async (req, res) => {
     }
 
     transaction(() => writeInteraction({
-      taskType, prompt, model: actualModel, quality,
+      taskType, prompt, model: actualModel, quality: null,
       inputTokens: usage.inputTokens, outputTokens: usage.outputTokens,
       totalTokens: usage.totalTokens, tokenSource: "provider",
-      outcome: "Provider response captured; user-rated " + quality + "/5",
+      outcome: "Provider response captured; awaiting user rating",
       source: provider
     }));
+    const saved = conn.query(
+      "MATCH (i:Interaction)-[:HAS_OUTCOME]->(o:Outcome) WHERE i.prompt = $prompt " +
+      "RETURN i.id AS id ORDER BY i.createdAt DESC LIMIT 1",
+      { prompt }
+    ).single();
     res.json({
       reply, provider, model: actualModel, usage,
+      interactionId: saved?.id || null,
       summary: getSummary(), recommendation: getRecommendations(taskType)
     });
   } catch (error) {
     const message = error.name === "TimeoutError" ? "The provider did not respond within 150 seconds. No usage was saved. Check your internet connection, API access and model ID, then retry." : "The request could not reach the provider: " + String(error.cause?.code || error.code || error.message || "unknown network error") + ". No usage was saved.";
     res.status(502).json({ error: message, diagnostic: { name: error.name || "Error", code: error.cause?.code || error.code || null } });
   }
+});
+
+app.post("/api/interactions/:id/rate", (req, res) => {
+  const quality = Number(req.body.quality);
+  if (!Number.isInteger(quality) || quality < 1 || quality > 5) {
+    return res.status(400).json({ error: "Choose a quality rating from 1 to 5." });
+  }
+  try {
+    const result = conn.query(
+      "MATCH (i:Interaction {id: $id})-[:HAS_OUTCOME]->(o:Outcome) " +
+      "SET o.quality = $quality, o.note = $note RETURN i.id AS id",
+      { id: req.params.id, quality, note: "User-rated result: " + quality + "/5" }
+    );
+    if (!result.rows.length) return res.status(404).json({ error: "The saved interaction could not be found." });
+    db.checkpoint();
+    res.json({ saved: true, summary: getSummary() });
+  } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
 app.post("/api/interactions", (req, res) => {
