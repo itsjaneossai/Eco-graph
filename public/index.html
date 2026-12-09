@@ -41,6 +41,7 @@ textarea{min-height:132px;resize:vertical;line-height:1.6}
 .insight{padding:14px;border:1px solid #e8ece6;border-radius:11px;margin-top:9px}.insight strong{font-size:12px}.insight p{font-size:11px;color:#849087;line-height:1.6;margin:6px 0 0}
 .activity{display:grid;gap:8px;max-height:300px;overflow:auto}.activity-item{padding:11px;border-radius:10px;background:#f8faf7;border:1px solid #edf0eb}.activity-item strong{display:block;font-size:11px;line-height:1.4}.activity-item span{display:block;color:#8b968d;font-size:10px;margin-top:5px}
 .foot{font-size:10px;color:#98a199;line-height:1.6;margin-top:24px}
+.graph-wrap{overflow-x:auto;border:1px solid #e8ece6;border-radius:12px;background:#fbfcfa;padding:12px;margin-top:16px}.graph-svg{display:block;min-width:850px;width:100%;height:auto}.graph-svg .edge{stroke:#cbd8cc;stroke-width:1.7}.graph-svg .node{cursor:pointer;stroke-width:2}.graph-svg .node-label{font-size:11px;fill:#35463a;pointer-events:none}.graph-svg .node-sub{font-size:9px;fill:#849087;pointer-events:none}.graph-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:#748076;margin-top:12px}.graph-legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c)}.graph-detail{margin-top:12px;padding:12px;border-radius:10px;background:#f4f7f3;border:1px solid #e6ece4;font-size:11px;color:#667269;line-height:1.6}.graph-detail strong{color:#2b3a30}.graph-empty{padding:24px;text-align:center;border:1px dashed #dce5dc;border-radius:12px;color:#829087;font-size:12px}
 @media(max-width:980px){.app{grid-template-columns:68px minmax(0,1fr)}.sidebar{padding:20px 9px}.brand{padding:0 8px 30px}.brand-name,.side-label,.nav .nav-text,.side-bottom{display:none}.nav button{text-align:center;padding:12px 5px}.nav .ico{width:auto}.workspace{grid-template-columns:1fr}}
 @media(max-width:600px){.app{display:block}.sidebar{min-height:auto;height:58px;position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 14px}.brand{padding:0}.nav{display:flex}.nav button{padding:9px}.main{padding:24px 15px 45px}.topbar{margin-bottom:32px}.grid2{grid-template-columns:1fr}.panel{padding:17px}.hero h1{font-size:36px}}
 </style>
@@ -108,7 +109,7 @@ textarea{min-height:132px;resize:vertical;line-height:1.6}
       <div class="panel" id="patternsPanel">
         <h2>Patterns from your history</h2>
         <p class="muted">Recommendations are based on outcomes you have recorded, not universal model rankings.</p>
-        <div id="patterns"><div class="insight"><strong>Learning your preferences</strong><p>As you record more work, patterns will appear here.</p></div></div>
+        <div id="patterns"><div class="insight"><strong>Learning your preferences</strong><p>As you record more work, patterns will appear here.</p></div></div><h2 style="margin-top:22px">Connected records</h2><p class="muted">Each circle is a record returned from Relate. Select a node to inspect it.</p><div id="graphCanvas" class="graph-wrap"><div class="graph-empty">Loading connected records…</div></div><div class="graph-legend"><span style="--c:#315f42">User</span><span style="--c:#5c91a3">Interaction</span><span style="--c:#d6a34b">Task</span><span style="--c:#8d79b5">Model</span><span style="--c:#5a9a75">Outcome</span></div><div id="graphDetail" class="graph-detail">Select a node to see its details.</div>
       </div>
       <div class="panel" id="activityPanel">
         <div class="panel-head"><h2>Recent work</h2><button class="btn btn-light" id="refreshBtn" type="button">Refresh</button></div>
@@ -126,9 +127,25 @@ async function request(url,options){const r=await fetch(url,options);const d=awa
 async function loadMemory(){
  const [s,g]=await Promise.all([request("/api/summary"),request("/api/graph")]);
  $("interactions").textContent=fmt(s.interactions);$("tasks").textContent=fmt(s.taskCount);$("qualityMetric").textContent=Number(s.interactions||0)>0?Number(s.avgQuality||0).toFixed(1)+"/5":"—";$("measured").textContent=fmt(s.measuredTokens);$("estimatedNote").textContent=fmt(s.estimatedTokens)+" estimated tokens recorded separately";
+ renderGraph(g.rows||[]);
  const taskRows=s.taskRows||[];const modelRows=s.modelRows||[];
  $("patterns").innerHTML=taskRows.length?taskRows.slice(0,4).map(t=>'<div class="insight"><strong>'+safe(t.taskType)+' · '+fmt(t.runs)+' recorded runs</strong><p>EcoGraph has connected this task category to model and outcome history in Relate.</p></div>').join(""):'<div class="insight"><strong>No patterns yet</strong><p>Record work to build your graph memory.</p></div>';
  $("activityList").innerHTML=(g.rows||[]).slice(0,6).map(x=>'<div class="activity-item"><strong>'+safe(x.prompt)+'</strong><span>'+safe(x.task)+' · '+safe(x.model)+' · quality '+safe(x.quality)+'/5</span></div>').join("")||'<p class="muted">No recorded activity yet.</p>';
+}
+function renderGraph(rows){
+ const host=$("graphCanvas");
+ if(!rows.length){host.innerHTML='<div class="graph-empty">Your Relate graph is empty. Run or log one real AI task and its connected records will appear here.</div>';return;}
+ const unique=key=>[...new Set(rows.map(r=>String(r[key]??"Unknown")))];
+ const tasks=unique("task"),models=unique("model"),height=Math.max(260,rows.length*94+70),w=1120;
+ const yFor=(arr,val)=>90+arr.indexOf(String(val??"Unknown"))*Math.max(58,(height-120)/Math.max(1,arr.length));
+ const cy=height/2;let svg='<svg class="graph-svg" viewBox="0 0 '+w+' '+height+'" role="img" aria-label="Relate graph of recorded AI interactions"><text x="45" y="28" class="node-sub">USER</text><text x="265" y="28" class="node-sub">INTERACTIONS</text><text x="555" y="28" class="node-sub">TASK TYPES</text><text x="755" y="28" class="node-sub">MODELS</text><text x="955" y="28" class="node-sub">OUTCOMES</text>';
+ rows.forEach((r,i)=>{const iy=65+i*94,ty=yFor(tasks,r.task),my=yFor(models,r.model);svg+='<line class="edge" x1="80" y1="'+cy+'" x2="285" y2="'+iy+'"/><line class="edge" x1="315" y1="'+iy+'" x2="570" y2="'+ty+'"/><line class="edge" x1="315" y1="'+iy+'" x2="770" y2="'+my+'"/><line class="edge" x1="315" y1="'+iy+'" x2="970" y2="'+iy+'"/><circle class="node" data-kind="Interaction" data-index="'+i+'" cx="300" cy="'+iy+'" r="13" fill="#5c91a3" stroke="#47798a"/><text class="node-label" x="322" y="'+(iy+4)+'">'+safe((r.prompt||"Interaction").slice(0,27))+'</text>';});
+ svg+='<circle class="node" data-kind="User" cx="80" cy="'+cy+'" r="18" fill="#315f42" stroke="#244a32"/><text class="node-label" x="48" y="'+(cy+34)+'">You</text>';
+ tasks.forEach(v=>{const y=yFor(tasks,v);svg+='<circle class="node" data-kind="Task" data-value="'+safe(v)+'" cx="570" cy="'+y+'" r="12" fill="#d6a34b" stroke="#b88a38"/><text class="node-label" x="590" y="'+(y+4)+'">'+safe(v.slice(0,22))+'</text>';});
+ models.forEach(v=>{const y=yFor(models,v);svg+='<circle class="node" data-kind="Model" data-value="'+safe(v)+'" cx="770" cy="'+y+'" r="12" fill="#8d79b5" stroke="#725e9a"/><text class="node-label" x="790" y="'+(y+4)+'">'+safe(v.slice(0,22))+'</text>';});
+ rows.forEach((r,i)=>{const y=65+i*94;svg+='<circle class="node" data-kind="Outcome" data-index="'+i+'" cx="970" cy="'+y+'" r="12" fill="#5a9a75" stroke="#437e5c"/><text class="node-label" x="990" y="'+(y+4)+'">Quality '+safe(r.quality)+'/5</text>';});
+ host.innerHTML=svg+'</svg>';
+ host.querySelectorAll(".node").forEach(n=>n.addEventListener("click",()=>{const kind=n.dataset.kind,i=Number(n.dataset.index);let d;if(kind==="Interaction"||kind==="Outcome"){const r=rows[i];d='<strong>'+kind+'</strong><br>Task: '+safe(r.task)+'<br>Model: '+safe(r.model)+'<br>Quality: '+safe(r.quality)+'/5<br>Usage source: '+safe(r.tokenSource||"Not specified")+'<br>Tokens: '+safe(r.totalTokens??r.estimatedTokens??"Not recorded")+'<br>Description: '+safe(r.prompt||"");}else if(kind==="User")d='<strong>User node</strong><br>Your recorded interactions connect to task, model and outcome records.';else d='<strong>'+kind+' node</strong><br>'+safe(n.dataset.value);$("graphDetail").innerHTML=d;}));
 }
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("provider").addEventListener("change",()=>{$("model").value=$("provider").value==="gemini"?"gemini-3.8-flash":"gpt-4.1";});
