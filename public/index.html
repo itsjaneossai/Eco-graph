@@ -95,7 +95,7 @@ textarea{min-height:132px;resize:vertical;line-height:1.6}
       <div class="error" id="runError"></div>
     </div>
     <aside class="side-panel">
-      <div class="panel">
+      <div class="panel" id="summaryPanel">
         <div class="panel-head"><h2>What EcoGraph remembers</h2><span class="agent-tag">Live graph</span></div>
         <div class="mini-stat">
           <div class="metric"><span>Interactions</span><strong id="interactions">—</strong></div>
@@ -105,18 +105,18 @@ textarea{min-height:132px;resize:vertical;line-height:1.6}
         </div>
         <p class="foot" id="estimatedNote">Loading graph memory…</p>
       </div>
-      <div class="panel">
+      <div class="panel" id="patternsPanel">
         <h2>Patterns from your history</h2>
         <p class="muted">Recommendations are based on outcomes you have recorded, not universal model rankings.</p>
         <div id="patterns"><div class="insight"><strong>Learning your preferences</strong><p>As you record more work, patterns will appear here.</p></div></div>
       </div>
-      <div class="panel">
+      <div class="panel" id="activityPanel">
         <div class="panel-head"><h2>Recent work</h2><button class="btn btn-light" id="refreshBtn" type="button">Refresh</button></div>
-        <div class="activity" id="activityList"><p class="muted">Loading activity…</p></div>
+        <div class="error" id="activityError"></div><div class="activity" id="activityList"><p class="muted">Loading activity…</p></div>
       </div>
     </aside>
   </section>
-  <p class="foot">EcoGraph does not monitor other AI apps. Synthetic demo history is labelled as illustrative. Provider-measured tokens are only captured for supported API requests made through this workspace; manual estimates remain separate.</p>
+  <p class="foot">EcoGraph does not monitor other AI apps. Provider-measured tokens are only captured for supported API requests made through this workspace; manual estimates remain separate.</p>
 </main>
 </div>
 <script>
@@ -125,7 +125,7 @@ const fmt=n=>Number(n||0).toLocaleString();
 async function request(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");return d;}
 async function loadMemory(){
  const [s,g]=await Promise.all([request("/api/summary"),request("/api/graph")]);
- $("interactions").textContent=fmt(s.interactions);$("tasks").textContent=fmt(s.taskCount);$("qualityMetric").textContent=Number(s.avgQuality||0).toFixed(1)+"/5";$("measured").textContent=fmt(s.measuredTokens);$("estimatedNote").textContent=fmt(s.estimatedTokens)+" estimated tokens recorded separately";
+ $("interactions").textContent=fmt(s.interactions);$("tasks").textContent=fmt(s.taskCount);$("qualityMetric").textContent=Number(s.interactions||0)>0?Number(s.avgQuality||0).toFixed(1)+"/5":"—";$("measured").textContent=fmt(s.measuredTokens);$("estimatedNote").textContent=fmt(s.estimatedTokens)+" estimated tokens recorded separately";
  const taskRows=s.taskRows||[];const modelRows=s.modelRows||[];
  $("patterns").innerHTML=taskRows.length?taskRows.slice(0,4).map(t=>'<div class="insight"><strong>'+safe(t.taskType)+' · '+fmt(t.runs)+' recorded runs</strong><p>EcoGraph has connected this task category to model and outcome history in Relate.</p></div>').join(""):'<div class="insight"><strong>No patterns yet</strong><p>Record work to build your graph memory.</p></div>';
  $("activityList").innerHTML=(g.rows||[]).slice(0,6).map(x=>'<div class="activity-item"><strong>'+safe(x.prompt)+'</strong><span>'+safe(x.task)+' · '+safe(x.model)+' · quality '+safe(x.quality)+'/5</span></div>').join("")||'<p class="muted">No recorded activity yet.</p>';
@@ -156,12 +156,20 @@ $("approveBtn").addEventListener("click",async()=>{
  finally{$("approveBtn").disabled=false;$("approveBtn").textContent="Approve & run task";}
 });
 $("reviseBtn").addEventListener("click",()=>{$("goal").focus();$("planCard").hidden=true;});
-$("refreshBtn").addEventListener("click",()=>loadMemory().catch(e=>{$("planError").textContent=e.message;}));
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
- const name=b.dataset.view;$("crumbName").textContent=name==="agent"?"AI Agent":name==="memory"?"Graph memory":"Activity";
- if(name!=="agent"){$("planError").textContent=name==="memory"?"Your graph memory is summarized in the right panel.":"Your recent recorded work is listed in the right panel."; }
-}));
+$("refreshBtn").addEventListener("click",async()=>{const b=$("refreshBtn");b.disabled=true;b.textContent="Refreshing…";$("activityError").textContent="";try{await loadMemory();$("activityError").textContent="History refreshed from Relate.";}catch(e){$("activityError").textContent="Could not refresh history: "+e.message;}finally{b.disabled=false;b.textContent="Refresh";}});
+function setView(name){
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===name));
+ $("crumbName").textContent=name==="agent"?"AI Agent":name==="memory"?"Graph memory":"Activity";
+ $("agentPanel").style.display=name==="agent"?"block":"none";
+ $("summaryPanel").style.display=(name==="agent"||name==="memory")?"block":"none";
+ $("patternsPanel").style.display=name==="memory"?"block":"none";
+ $("activityPanel").style.display=name==="activity"?"block":"none";
+ const side=$("summaryPanel").parentElement;
+ side.style.gridTemplateColumns=name==="memory"?"repeat(2,minmax(0,1fr))":"1fr";
+ $("agentPanel").parentElement.style.gridTemplateColumns=name==="agent"?"minmax(0,1.55fr) minmax(260px,.8fr)":"1fr";
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+setView("agent");
 loadMemory().catch(e=>{$("planError").textContent="Could not load Relate memory: "+e.message;});
 </script>
 </body>
