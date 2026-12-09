@@ -10,7 +10,9 @@ EcoGraph is a graph-memory application for recording AI activity, connecting tas
 2. **Measured usage:** when the provider returns token usage metadata, EcoGraph records input, output and total tokens as provider-measured values.
 3. **Manual activity log:** record work done in ChatGPT, Gemini or another AI website without needing to know token counts. An optional token estimate is clearly marked as an estimate.
 4. **Graph-based history:** connect users, interactions, task categories, models and outcomes in Relate.
-5. **Evidence-based suggestions:** compare recorded quality ratings for models used on similar task categories. Recommendations reflect the local history, not universal model rankings.
+5. **Agent planning:** describe a task and EcoGraph queries Relate history for evidence, confidence and a proposed workflow before execution.
+6. **Human-approved execution:** the user approves the plan before a request is sent to Gemini or OpenAI. The response, provider usage and user rating are saved back to Relate, closing the learning loop.
+7. **Evidence-based suggestions:** compare recorded quality ratings for models used on similar task categories. Recommendations reflect the local history, not universal model rankings.
 
 EcoGraph does **not** read browser conversations or automatically monitor other AI applications. Provider tracking currently happens only for prompts sent through the EcoGraph playground.
 
@@ -53,6 +55,7 @@ The first run creates `data/ecograph.rl` and seeds seven clearly illustrative sa
 - `GET /api/summary`
 - `GET /api/graph`
 - `GET /api/recommendations?taskType=coding`
+- `POST /api/agent/plan` — query graph history and prepare an approval-gated plan
 - `POST /api/ai/run` — run a provider request and record returned usage metadata
 - `POST /api/interactions` — manually record an interaction
 
@@ -67,7 +70,7 @@ The first run creates `data/ecograph.rl` and seeds seven clearly illustrative sa
 
 ## Relate
 
-The project uses the `@relate/relate` Node.js client, persistent local graph storage and parameterised Cypher queries. Documentation: https://relatedb.ai/docs/llms.txt
+The project uses the `@relate/relate` Node.js client, persistent local graph storage and parameterised Cypher queries. The agent planning endpoint queries this graph for task-specific model/outcome evidence; execution remains approval-gated. Documentation: https://relatedb.ai/docs/llms.txt
 
 ## Reuse and originality disclosure
 
