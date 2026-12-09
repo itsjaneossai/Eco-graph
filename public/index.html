@@ -87,6 +87,7 @@ textarea{min-height:132px;resize:vertical;line-height:1.6}
       <div class="plan" id="planCard" hidden>
         <div class="plan-title"><strong>EcoGraph's proposed approach</strong><span class="confidence" id="confidence">Evidence pending</span></div>
         <p id="reasoning"></p>
+        <p id="modelEvidence" class="muted"></p>
         <ol id="steps"></ol>
         <div class="plan-actions"><button class="btn" id="approveBtn" type="button">Approve & run task</button><button class="btn btn-light" id="reviseBtn" type="button">Revise task</button></div>
       </div>
@@ -136,6 +137,7 @@ $("agentForm").addEventListener("submit",async e=>{
  try{
   latestPlan=await request("/api/agent/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goal:$("goal").value,taskType:$("taskType").value})});
   $("reasoning").textContent=latestPlan.reasoning;
+  $("modelEvidence").textContent=latestPlan.suggestedHistoricalModel ? "Best historical model: "+latestPlan.suggestedHistoricalModel+" · Your selected provider/model remains unchanged until you approve and run." : "No model recommendation yet. This run can establish the first baseline.";
   $("confidence").textContent=latestPlan.confidence+" evidence · "+latestPlan.evidenceRuns+" successful runs";
   $("steps").innerHTML=latestPlan.steps.map(s=>"<li>"+safe(s)+"</li>").join("");
   $("planCard").hidden=false;
