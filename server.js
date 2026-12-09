@@ -181,6 +181,18 @@ app.post("/api/ai/run", async (req, res) => {
     return res.status(400).json({ error: "Model, task category and a prompt (up to 12,000 characters) are required." });
   }
 
+  const responseStyles = {
+    balanced: "Give a clear, well-structured answer with enough explanation to be useful.",
+    concise: "Be concise and direct. Prioritize the answer and omit unnecessary background.",
+    detailed: "Explain thoroughly with context, reasoning, examples and important caveats.",
+    steps: "Present the solution as clear, numbered steps in the order they should be followed.",
+    code: "For programming tasks, present working code first, then explain it and include useful tests. For non-code tasks, use a practical answer-first structure.",
+    creative: "Explore original ideas and alternatives while staying relevant and practical."
+  };
+  const responseStyle = String(req.body.responseStyle || "balanced");
+  if (!Object.hasOwn(responseStyles, responseStyle)) return res.status(400).json({ error: "Choose a valid response style." });
+  const executionPrompt = prompt + "\\n\\nResponse preference: " + responseStyles[responseStyle];
+
   try {
     let reply = "";
     let usage;
@@ -229,7 +241,10 @@ app.post("/api/ai/run", async (req, res) => {
       const baseUrls = {
         groq: "https://api.groq.com/openai/v1",
         openrouter: "https://openrouter.ai/api/v1",
-        sambanova: "https://api.sambanova.ai/v1"
+        sambanova: "https://api.sambanova.ai/v1",
+        cerebras: "https://api.cerebras.ai/v1",
+        mistral: "https://api.mistral.ai/v1",
+        together: "https://api.together.xyz/v1"
       };
       const response = await fetch(baseUrls[provider] + "/chat/completions", {
         method: "POST",
