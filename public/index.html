@@ -220,7 +220,7 @@ $("approveBtn").addEventListener("click",async()=>{
  try{
   const result=await request("/api/ai/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:$("provider").value,apiKey:$("apiKey").value,model:$("model").value,taskType:$("taskType").value,prompt:$("goal").value,responseStyle:$("responseStyle").value})});
   $("apiKey").value="";lastInteractionId=result.interactionId;$("responseTitle").textContent="Completed · "+result.provider+" / "+result.model+" · "+fmt(result.usage.totalTokens)+" measured tokens";
-  $("responseText").textContent=result.reply||"The provider returned no text response.";
+  $("responseText").innerHTML=renderMarkdown(result.reply||"The provider returned no text response.");$("responseMeta").textContent=result.provider+" · "+fmt(result.usage.inputTokens)+" input + "+fmt(result.usage.outputTokens)+" output tokens";
   $("savedMessage").textContent="Measured usage saved to Relate. Rate the response below to complete this learning record.";
   $("ratingArea").hidden=false;$("ratingStatus").textContent="";$("responseCard").hidden=false;$("planCard").hidden=true;await loadMemory();
  }catch(err){$("runError").textContent=err.message;}
