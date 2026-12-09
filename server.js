@@ -130,6 +130,36 @@ function extractOpenAIText(data) {
     .map(part => part.text).join("\n");
 }
 
+app.post("/api/agent/plan", (req, res) => {
+  const taskType = String(req.body.taskType || "").trim().toLowerCase();
+  const goal = String(req.body.goal || "").trim();
+  if (!taskType || taskType.length > 60 || !goal || goal.length > 12000) {
+    return res.status(400).json({ error: "Describe your task and choose a task category." });
+  }
+  try {
+    const history = getRecommendations(taskType);
+    const hasEvidence = Boolean(history.recommendation);
+    const runs = hasEvidence ? Number(history.alternatives[0].successfulRuns || 0) : 0;
+    const avgQuality = hasEvidence ? Number(history.alternatives[0].avgQuality || 0) : 0;
+    res.json({
+      goal, taskType,
+      suggestedHistoricalModel: history.recommendation,
+      evidenceRuns: runs,
+      averageQuality: avgQuality,
+      confidence: !hasEvidence ? "low" : runs >= 4 ? "strong" : runs >= 2 ? "moderate" : "early",
+      reasoning: hasEvidence
+        ? history.explanation
+        : "This graph does not have enough recorded outcomes for this task yet. EcoGraph will use the provider and model you select, then learn from your rating.",
+      steps: [
+        "Use your task description as the execution brief.",
+        hasEvidence ? "Start with the model that has performed best in your recorded history." : "Run a first attempt and establish a baseline in your graph.",
+        "Review the response and rate its usefulness so the graph can learn."
+      ],
+      requiresApproval: true
+    });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", database: "Relate", store: "data/ecograph.rl", seededDemoData: seeded });
 });
