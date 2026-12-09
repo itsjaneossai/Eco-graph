@@ -52,8 +52,7 @@ function transaction(work) {
 }
 
 // Remove synthetic prototype rows from earlier versions. Real user records are preserved.
-conn.query("MATCH (i:Interaction {source: 'demo'}) DETACH DELETE i");
-conn.query("MATCH (o:Outcome) WHERE o.id STARTS WITH 'outcome-interaction-' DETACH DELETE o");
+conn.query("MATCH (i:Interaction {source: 'demo'})-[:HAS_OUTCOME]->(o:Outcome) DETACH DELETE i, o");
 const seeded = false;
 
 function getSummary() {
