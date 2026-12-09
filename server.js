@@ -16,15 +16,6 @@ const PORT = Number(process.env.PORT || 3030);
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(root, "public")));
 
-const demoInteractions = [
-  { taskType: "summarization", prompt: "Summarise a long project brief into key actions", model: "Gemini Flash", quality: 5, estimatedTokens: 720, tokenSource: "estimate", outcome: "Clear action list with no follow-up needed" },
-  { taskType: "summarization", prompt: "Condense meeting notes into decisions and owners", model: "Gemini Flash", quality: 4, estimatedTokens: 610, tokenSource: "estimate", outcome: "Useful summary; one detail needed clarification" },
-  { taskType: "summarization", prompt: "Summarise a research article", model: "Gemini Pro", quality: 5, estimatedTokens: 1680, tokenSource: "estimate", outcome: "High detail, more than the task required" },
-  { taskType: "coding", prompt: "Explain a JavaScript error and suggest a fix", model: "Gemini Flash", quality: 4, estimatedTokens: 940, tokenSource: "estimate", outcome: "Correct fix with one refinement" },
-  { taskType: "coding", prompt: "Review a complex React state bug", model: "Gemini Pro", quality: 5, estimatedTokens: 2140, tokenSource: "estimate", outcome: "Resolved a multi-step issue" },
-  { taskType: "brainstorming", prompt: "Generate names for a small product feature", model: "Gemini Flash", quality: 4, estimatedTokens: 520, tokenSource: "estimate", outcome: "Enough useful options to choose from" },
-  { taskType: "brainstorming", prompt: "Explore a new product positioning", model: "Gemini Pro", quality: 5, estimatedTokens: 1920, tokenSource: "estimate", outcome: "Strong strategic alternatives" }
-];
 
 function writeInteraction(item, index = Date.now()) {
   const id = "interaction-" + index + "-" + Math.random().toString(36).slice(2, 7);
@@ -60,18 +51,10 @@ function transaction(work) {
   }
 }
 
-function seedIfEmpty() {
-  const count = conn.query("MATCH (i:Interaction) RETURN count(i) AS count").single().count;
-  if (Number(count) > 0) return false;
-  transaction(() => demoInteractions.forEach((item, index) => writeInteraction({ ...item, source: "demo" }, index + 1)));
-  return true;
-}
-// Backfill the token-source label for interactions created by the earlier prototype.
-conn.query(
-  "MATCH (i:Interaction) WHERE i.tokenSource IS NULL " +
-  "SET i.tokenSource = CASE WHEN i.estimatedTokens IS NOT NULL THEN 'estimate' ELSE 'not-provided' END"
-);
-const seeded = seedIfEmpty();
+// Remove synthetic prototype rows from earlier versions. Real user records are preserved.
+conn.query("MATCH (i:Interaction {source: 'demo'}) DETACH DELETE i");
+conn.query("MATCH (o:Outcome) WHERE o.id STARTS WITH 'outcome-interaction-' DETACH DELETE o");
+const seeded = false;
 
 function getSummary() {
   const overall = conn.query(
@@ -161,7 +144,7 @@ app.post("/api/agent/plan", (req, res) => {
 });
 
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", database: "Relate", store: "data/ecograph.rl", seededDemoData: seeded });
+  res.json({ status: "ok", database: "Relate", store: "data/ecograph.rl", seededDemoData: false });
 });
 app.get("/api/summary", (_req, res) => {
   try { res.json({ ...getSummary(), taskTypes: getTaskTypes() }); }
@@ -212,7 +195,7 @@ app.post("/api/ai/run", async (req, res) => {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-        signal: AbortSignal.timeout(90000)
+        signal: AbortSignal.timeout(150000)
       });
       const data = await response.json();
       if (!response.ok) return res.status(response.status >= 500 ? 502 : response.status).json({
@@ -263,8 +246,8 @@ app.post("/api/ai/run", async (req, res) => {
       summary: getSummary(), recommendation: getRecommendations(taskType)
     });
   } catch (error) {
-    const message = error.name === "TimeoutError" ? "The provider request timed out. Try again." : "The AI request failed. Check your connection and provider settings.";
-    res.status(502).json({ error: message });
+    const message = error.name === "TimeoutError" ? "The provider did not respond within 150 seconds. No usage was saved. Check your internet connection, API access and model ID, then retry." : "The request could not reach the provider: " + String(error.cause?.code || error.code || error.message || "unknown network error") + ". No usage was saved.";
+    res.status(502).json({ error: message, diagnostic: { name: error.name || "Error", code: error.cause?.code || error.code || null } });
   }
 });
 
