@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>EcoGraph — AI memory that learns</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8eef9;background:#0b1220;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 78% 0%,#172b46 0,transparent 34%),#0b1220;min-height:100vh}
+    .shell{max-width:1180px;margin:auto;padding:28px 24px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:38px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.03em;font-size:18px}.mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#91e4bb,#45b9a0);display:grid;place-items:center;color:#09251f;font-size:19px}
+    .status{font-size:12px;color:#a6e8ca;border:1px solid #285e4e;background:#143528;padding:8px 12px;border-radius:99px;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:#5cdb9b}
+    .eyebrow{color:#79d8b1;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800;margin:0 0 12px}
+    h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.055em;line-height:1.04;margin:0;max-width:780px}.sub{color:#9eacc0;line-height:1.65;max-width:720px;margin:15px 0 30px;font-size:15px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0}.panel,.stat{background:rgba(17,29,47,.82);border:1px solid #26374d;border-radius:17px}.stat{padding:18px}.stat span{display:block;color:#92a3ba;font-size:12px}.stat strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:8px}.stat small{display:block;color:#647890;font-size:11px;margin-top:4px}
+    .grid{display:grid;grid-template-columns:1.04fr .96fr;gap:16px}.panel{padding:21px}.panel h2{font-size:16px;letter-spacing:-.02em;margin:0 0 5px}.hint{font-size:12px;color:#8497ae;margin:0 0 19px;line-height:1.55}
+    label{display:block;color:#a8b8cb;font-size:12px;margin:12px 0 7px}input,select,textarea{width:100%;background:#0c1727;border:1px solid #31445e;color:#e8eef9;padding:11px 12px;border-radius:10px;font:inherit;font-size:13px;outline:none}input:focus,select:focus,textarea:focus{border-color:#6ccfa8}textarea{min-height:76px;resize:vertical}
+    .formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;background:#8ce0b7;color:#08241b;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer;margin-top:16px}.btn:hover{background:#a9f0cd}.btn:disabled{opacity:.6;cursor:wait}
+    .recommend{margin-top:15px;padding:15px;border:1px solid #285a4b;background:#102c27;border-radius:12px}.recommend b{color:#a3efc8}.recommend p{font-size:12px;line-height:1.6;color:#c2d5cf;margin:8px 0 0}
+    .tabs{display:flex;gap:8px;margin:16px 0}.tab{background:#111e30;border:1px solid #293c55;color:#9db0c8;border-radius:9px;padding:8px 11px;font-size:12px;cursor:pointer}.tab.active{border-color:#64cba3;color:#a8edc8;background:#173329}
+    .graphlist{display:grid;gap:9px;max-height:365px;overflow:auto}.item{padding:12px;border:1px solid #263a52;border-radius:12px;background:#0d1929}.itemtop{display:flex;justify-content:space-between;gap:12px}.item strong{font-size:13px}.item small{color:#8498b1;font-size:11px}.pill{font-size:10px;color:#a5eac7;background:#17372e;border-radius:99px;padding:4px 7px;height:max-content}.links{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.link{font-size:11px;color:#9ec6e8;background:#172a41;border-radius:7px;padding:5px 8px}.foot{color:#60748e;font-size:11px;margin-top:20px;line-height:1.6}.error{color:#ffb3b3;font-size:12px;margin-top:10px}.empty{color:#8193aa;font-size:12px;padding:14px 0}
+    @media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.shell{padding:20px 15px 45px}.top{margin-bottom:28px}}
+    @media(max-width:440px){.formrow{grid-template-columns:1fr}.status{font-size:10px}.stat{padding:14px}.stat strong{font-size:23px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark">↗</div> EcoGraph</div>
+      <div class="status"><i class="dot"></i> Relate database connected</div>
+    </header>
+    <p class="eyebrow">Context, connected</p>
+    <h1>Your AI workflow should learn from what already worked.</h1>
+    <p class="sub">EcoGraph connects tasks, prompts, models and outcomes in a persistent graph. It uses that history to recommend a model for the next similar task, based on recorded quality and estimated request size.</p>
+
+    <section class="stats">
+      <div class="stat"><span>Recorded interactions</span><strong id="interactions">—</strong><small>Connected in Relate</small></div>
+      <div class="stat"><span>Task categories</span><strong id="tasks">—</strong><small>Distinct task nodes</small></div>
+      <div class="stat"><span>Average result quality</span><strong id="quality">—</strong><small>User-rated, out of 5</small></div>
+      <div class="stat"><span>Estimated tokens</span><strong id="tokens">—</strong><small>Illustrative, not provider usage</small></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Log an AI interaction</h2>
+        <p class="hint">Add a task and its outcome. Relate stores the connected context so future recommendations can use previous results.</p>
+        <form id="logForm">
+          <div class="formrow">
+            <div><label for="taskType">Task category</label><input id="taskType" list="taskOptions" placeholder="e.g. summarization" required /><datalist id="taskOptions"></datalist></div>
+            <div><label for="model">Model used</label><input id="model" placeholder="e.g. Gemini Flash" required /></div>
+          </div>
+          <label for="prompt">What did you ask the AI to do?</label><textarea id="prompt" placeholder="Describe the task or prompt briefly…" required></textarea>
+          <div class="formrow">
+            <div><label for="qualityInput">Result quality (1–5)</label><select id="qualityInput"><option value="5">5 — Excellent</option><option value="4" selected>4 — Good</option><option value="3">3 — Acceptable</option><option value="2">2 — Poor</option><option value="1">1 — Unusable</option></select></div>
+            <div><label for="tokensInput">Estimated tokens</label><input id="tokensInput" type="number" min="1" max="100000" value="800" required /></div>
+          </div>
+          <label for="outcome">Outcome note</label><input id="outcome" placeholder="e.g. Solved in one attempt" />
+          <button class="btn" id="saveBtn" type="submit">Save to connected graph →</button>
+          <div class="error" id="formError"></div>
+        </form>
+        <div class="recommend" id="recommendBox" hidden><b id="recommendTitle">Graph recommendation</b><p id="recommendText"></p></div>
+      </div>
+
+      <div class="panel">
+        <h2>Connected context</h2>
+        <p class="hint">Each row is a path through the graph: task → interaction → model → outcome.</p>
+        <div class="tabs"><button class="tab active" data-filter="all">All tasks</button><button class="tab" data-filter="summarization">Summarization</button><button class="tab" data-filter="coding">Coding</button><button class="tab" data-filter="brainstorming">Ideas</button></div>
+        <div class="graphlist" id="graphList"><div class="empty">Loading connected graph…</div></div>
+        <p class="foot">Demo graph records are illustrative sample data. Add your own interactions to create a personal history. Token counts are estimates entered by the user, not measured provider-wide consumption.</p>
+      </div>
+    </section>
+    <p class="foot">Built with Relate by Neo4j · Persistent local graph store · New Relate hackathon work. EcoGraph is an independent hackathon project; see the repository README for reuse disclosure.</p>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let graphRows = [];
+    const fmt = (n) => Number(n || 0).toLocaleString();
+    async function request(url, options) {
+      const response = await fetch(url, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+    async function loadSummary() {
+      const data = await request("/api/summary");
+      $("interactions").textContent = fmt(data.interactions);
+      $("tasks").textContent = fmt(data.taskCount);
+      $("quality").textContent = Number(data.avgQuality || 0).toFixed(1) + "/5";
+      $("tokens").textContent = fmt(data.estimatedTokens);
+      $("taskOptions").innerHTML = data.taskTypes.map(t => `<option value="${t}"></option>`).join("");
+    }
+    async function loadGraph(filter = "all") {
+      const data = await request("/api/graph");
+      graphRows = data.rows || [];
+      const rows = filter === "all" ? graphRows : graphRows.filter(r => r.task === filter);
+      $("graphList").innerHTML = rows.length ? rows.map(r => `
+        <article class="item">
+          <div class="itemtop"><strong>${escapeHtml(r.prompt)}</strong><span class="pill">Quality ${r.quality}/5</span></div>
+          <div class="links"><span class="link">Task · ${escapeHtml(r.task)}</span><span class="link">Model · ${escapeHtml(r.model)}</span><span class="link">~${fmt(r.tokens)} tokens</span></div>
+        </article>`).join("") : '<div class="empty">No interactions in this category yet.</div>';
+    }
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      button.classList.add("active");
+      loadGraph(button.dataset.filter).catch(showError);
+    }));
+    $("logForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("formError").textContent = "";
+      $("saveBtn").disabled = true;
+      $("saveBtn").textContent = "Connecting graph…";
+      try {
+        const data = await request("/api/interactions", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({
+            taskType: $("taskType").value, model: $("model").value,
+            prompt: $("prompt").value, quality: Number($("qualityInput").value),
+            estimatedTokens: Number($("tokensInput").value), outcome: $("outcome").value
+          })
+        });
+        $("recommendBox").hidden = false;
+        $("recommendTitle").textContent = data.recommendation.recommendation ? "Recommended next time: " + data.recommendation.recommendation : "Build more history";
+        $("recommendText").textContent = data.recommendation.explanation;
+        $("prompt").value = "";
+        $("outcome").value = "";
+        await loadSummary();
+        await loadGraph(document.querySelector(".tab.active").dataset.filter);
+      } catch (error) {
+        $("formError").textContent = error.message;
+      } finally {
+        $("saveBtn").disabled = false;
+        $("saveBtn").textContent = "Save to connected graph →";
+      }
+    });
+    function showError(error) { $("formError").textContent = error.message; }
+    Promise.all([loadSummary(), loadGraph()]).catch(showError);
+  </script>
+</body>
+</html>
