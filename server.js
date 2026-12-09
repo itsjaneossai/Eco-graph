@@ -36,6 +36,7 @@ function writeInteraction(item, index = Date.now()) {
       outcomeId: "outcome-" + id, quality: item.quality, outcome: item.outcome
     }
   );
+  return id;
 }
 
 function transaction(work) {
@@ -174,14 +175,11 @@ app.post("/api/ai/run", async (req, res) => {
   const model = String(req.body.model || "").trim();
   const prompt = String(req.body.prompt || "").trim();
   const taskType = String(req.body.taskType || "").trim().toLowerCase();
-  const quality = null;
-
   if (!["gemini", "openai", "groq", "openrouter", "sambanova"].includes(provider)) return res.status(400).json({ error: "Choose a supported AI provider." });
   if (!apiKey || apiKey.length > 500) return res.status(400).json({ error: "Enter a valid provider API key." });
   if (!model || model.length > 100 || !prompt || prompt.length > 12000 || !taskType || taskType.length > 60) {
     return res.status(400).json({ error: "Model, task category and a prompt (up to 12,000 characters) are required." });
   }
-  if (!Number.isInteger(quality) || quality < 1 || quality > 5) return res.status(400).json({ error: "Choose a quality rating from 1 to 5." });
 
   try {
     let reply = "";
@@ -260,21 +258,16 @@ app.post("/api/ai/run", async (req, res) => {
       return res.status(502).json({ error: "The provider returned a response without token usage metadata. No measured-usage record was saved." });
     }
 
-    transaction(() => writeInteraction({
+    const interactionId = transaction(() => writeInteraction({
       taskType, prompt, model: actualModel, quality: null,
       inputTokens: usage.inputTokens, outputTokens: usage.outputTokens,
       totalTokens: usage.totalTokens, tokenSource: "provider",
       outcome: "Provider response captured; awaiting user rating",
       source: provider
     }));
-    const saved = conn.query(
-      "MATCH (i:Interaction)-[:HAS_OUTCOME]->(o:Outcome) WHERE i.prompt = $prompt " +
-      "RETURN i.id AS id ORDER BY i.createdAt DESC LIMIT 1",
-      { prompt }
-    ).single();
     res.json({
       reply, provider, model: actualModel, usage,
-      interactionId: saved?.id || null,
+      interactionId,
       summary: getSummary(), recommendation: getRecommendations(taskType)
     });
   } catch (error) {
