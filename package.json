@@ -1,0 +1,10 @@
+{
+  "name": "eco-graph",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A graph-memory AI efficiency agent built with Relate",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@relate/relate": "^1.1.0", "express": "^5.1.0" }
+}
