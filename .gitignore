@@ -1,0 +1,7 @@
+node_modules/
+.env
+data/
+*.rl
+*.rl-wal
+*.rl-shm
+.DS_Store
