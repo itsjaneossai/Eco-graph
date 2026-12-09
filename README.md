@@ -6,7 +6,7 @@ EcoGraph is a graph-memory application for recording AI activity, connecting tas
 
 ## What it does
 
-1. **Provider playground:** send a prompt through your own API key from supported providers from inside EcoGraph.
+1. **Provider playground:** send a prompt through your own API key from Groq, OpenRouter, Gemini, OpenAI, SambaNova, Cerebras, Mistral or Together AI. Choose a response style: balanced, concise, detailed, step-by-step, code-first or creative.
 2. **Measured usage:** when the provider returns token usage metadata, EcoGraph records input, output and total tokens as provider-measured values.
 3. **Manual activity log:** record work done in ChatGPT, Gemini or another AI website without needing to know token counts. An optional token estimate is clearly marked as an estimate.
 4. **Graph-based history:** connect users, interactions, task categories, models and outcomes in Relate.
