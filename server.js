@@ -152,7 +152,7 @@ app.post("/api/agent/plan", (req, res) => {
         : "This graph does not have enough recorded outcomes for this task yet. EcoGraph will use the provider and model you select, then learn from your rating.",
       steps: [
         "Use your task description as the execution brief.",
-        hasEvidence ? "Start with the model that has performed best in your recorded history." : "Run a first attempt and establish a baseline in your graph.",
+        hasEvidence ? "Compare the best-performing model in your history with the provider model selected for this run. EcoGraph will not switch models without your approval." : "Run a first attempt and establish a baseline in your graph.",
         "Review the response and rate its usefulness so the graph can learn."
       ],
       requiresApproval: true
