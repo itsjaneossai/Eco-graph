@@ -66,6 +66,11 @@ function seedIfEmpty() {
   transaction(() => demoInteractions.forEach((item, index) => writeInteraction({ ...item, source: "demo" }, index + 1)));
   return true;
 }
+// Backfill the token-source label for interactions created by the earlier prototype.
+conn.query(
+  "MATCH (i:Interaction) WHERE i.tokenSource IS NULL " +
+  "SET i.tokenSource = CASE WHEN i.estimatedTokens IS NOT NULL THEN 'estimate' ELSE 'not-provided' END"
+);
 const seeded = seedIfEmpty();
 
 function getSummary() {
