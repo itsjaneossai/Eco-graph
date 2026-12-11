@@ -96,7 +96,7 @@ body{font-size:15px}.nav button{font-size:14px;padding:13px 12px}.crumb,.status{
     <div class="panel" id="agentPanel">
       <div class="panel-head"><h2>What are we working on?</h2><span class="agent-tag">Human approval enabled</span></div>
       <p class="muted">Start with the outcome you want. EcoGraph will use your graph history to prepare a recommendation.</p>
-      <form id="agentForm">
+      <div id="agentForm">
         <label for="goal">Describe your task</label>
         <textarea id="goal" maxlength="12000" placeholder="e.g. Review this React component, find the bug, and explain a safe fix..." required></textarea>
         <div class="grid2">
@@ -107,8 +107,8 @@ body{font-size:15px}.nav button{font-size:14px;padding:13px 12px}.crumb,.status{
           <div><label for="apiKey">Your provider API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Used for this run only"></div>
           <div><label for="model">Model ID</label><input id="model" value="openai/gpt-oss-120b" required></div>
         </div>
-        <label for="responseStyle">Response style</label><select id="responseStyle"><option value="balanced">Balanced · clear explanation</option><option value="concise">Concise · short and direct</option><option value="detailed">Detailed · explain thoroughly</option><option value="steps">Step-by-step · numbered instructions</option><option value="code">Code-first · code before explanation</option><option value="creative">Creative · explore alternatives</option></select>\n        <div class="primary-row"><button class="btn" id="planBtn" type="submit">Prepare my approach →</button><span class="privacy">Your API key is sent to your local EcoGraph server for the request. It is not stored in Relate.</span></div>
-      </form>
+        <label for="responseStyle">Response style</label><select id="responseStyle"><option value="balanced">Balanced · clear explanation</option><option value="concise">Concise · short and direct</option><option value="detailed">Detailed · explain thoroughly</option><option value="steps">Step-by-step · numbered instructions</option><option value="code">Code-first · code before explanation</option><option value="creative">Creative · explore alternatives</option></select>\n        <div class="primary-row"><button class="btn" id="planBtn" type="button">Prepare my approach →</button><span class="privacy">Your API key is sent to your local EcoGraph server for the request. It is not stored in Relate.</span></div>
+      </div>
       <div class="error" id="planError"></div>
       <div class="plan" id="planCard" hidden>
         <div class="plan-title"><strong>EcoGraph's proposed approach</strong><span class="confidence" id="confidence">Evidence pending</span></div>
@@ -203,8 +203,8 @@ function renderMarkdown(source){
 }
 $("responseText").addEventListener("click",async e=>{const b=e.target.closest("[data-copy-code]");if(!b)return;const code=b.closest(".code-card").querySelector("code").textContent;try{await navigator.clipboard.writeText(code);b.textContent="Copied";setTimeout(()=>b.textContent="Copy code",1400);}catch{b.textContent="Select code to copy";}});
 
-$("agentForm").addEventListener("submit",async e=>{
- e.preventDefault();$("planError").textContent="";$("runError").textContent="";$("planCard").hidden=true;$("responseCard").hidden=true;$("planBtn").disabled=true;$("planBtn").textContent="Checking graph memory…";
+$("planBtn").addEventListener("click",async()=>{
+ $("planError").textContent="";$("runError").textContent="";$("planCard").hidden=true;$("responseCard").hidden=true;$("planBtn").disabled=true;$("planBtn").textContent="Checking graph memory…";
  try{
   latestPlan=await request("/api/agent/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goal:$("goal").value,taskType:$("taskType").value})});
   $("reasoning").textContent=latestPlan.reasoning;
@@ -229,15 +229,28 @@ $("approveBtn").addEventListener("click",async()=>{
 $("reviseBtn").addEventListener("click",()=>{$("goal").focus();$("planCard").hidden=true;});
 $("refreshBtn").addEventListener("click",async()=>{const b=$("refreshBtn");b.disabled=true;b.textContent="Refreshing…";$("activityError").textContent="";try{await loadMemory();$("activityError").textContent="History refreshed from Relate.";}catch(e){$("activityError").textContent="Could not refresh history: "+e.message;}finally{b.disabled=false;b.textContent="Refresh";}});
 function setView(name){
- document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===name));
- const copy={agent:["AI Agent","Your personal AI efficiency agent","Work smarter with the AI history you already have.","Tell EcoGraph what you need to do. It checks what has worked before, recommends an approach, and waits for your approval before running it. Every result helps it learn."],memory:["Graph memory","Your AI work, connected","See how your AI work connects.","Explore the tasks, models and outcomes EcoGraph has actually recorded in Relate. Select a node to inspect the record behind it."],activity:["Activity","Your recorded AI activity","A history of the work you have logged.","Review recent interactions saved to your Relate graph. Refresh to load the latest records."]}[name];
+ const pages={
+  agent:["AI Agent","Your personal AI efficiency agent","Work smarter with the AI history you already have.","Tell EcoGraph what you need to do. It checks what has worked before, recommends an approach, and waits for your approval before running it. Every result helps it learn."],
+  memory:["Graph memory","Your connected AI history","See the records and relationships EcoGraph has actually stored.","Explore real interactions, task types, models and outcomes returned from Relate. Select a node to inspect its details."],
+  activity:["Activity","Your recorded AI activity","A clear history of work saved to your graph.","Review the AI tasks you have recorded, including the model, outcome and usage source."]
+ };
+ if(!pages[name]) return;
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ const copy=pages[name];
  $("crumbName").textContent=copy[0];$("heroEyebrow").textContent=copy[1];$("heroTitle").textContent=copy[2];$("heroIntro").textContent=copy[3];
+
+ const workspace=document.querySelector(".workspace");
+ const side=document.querySelector(".side-panel");
  $("agentPanel").style.display=name==="agent"?"block":"none";
- $("summaryPanel").style.display=(name==="agent"||name==="memory")?"block":"none";
+ $("summaryPanel").style.display=name==="agent"?"block":"none";
  $("patternsPanel").style.display=name==="memory"?"block":"none";
  $("activityPanel").style.display=name==="activity"?"block":"none";
- const side=$("summaryPanel").parentElement;side.style.gridTemplateColumns="1fr";
- $("agentPanel").parentElement.style.gridTemplateColumns=name==="agent"&&window.innerWidth>1100?"minmax(0,1.35fr) minmax(300px,.8fr)":"1fr";
+ side.style.display=name==="agent"?"grid":"block";
+ side.style.gridTemplateColumns="1fr";
+ workspace.style.gridTemplateColumns=name==="agent"?"minmax(0,1.55fr) minmax(280px,.8fr)":"minmax(0,1fr)";
+ workspace.style.maxWidth=name==="agent"?"none":"1050px";
+ if(name==="activity") $("activityError").textContent="";
+ if(name==="memory") $("graphDetail").textContent="Select a node to inspect the connected Relate record.";
 }
 $("saveRatingBtn").addEventListener("click",async()=>{const b=$("saveRatingBtn");b.disabled=true;try{await request("/api/interactions/"+encodeURIComponent(lastInteractionId)+"/rate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quality:Number($("qualityAfter").value)})});$("ratingStatus").textContent="Rating saved to Relate." ;$("savedMessage").textContent="Measured usage and your rating are saved.";await loadMemory();}catch(e){$("ratingStatus").textContent="Could not save rating: "+e.message;}finally{b.disabled=false;}});
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
