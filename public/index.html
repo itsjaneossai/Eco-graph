@@ -107,7 +107,8 @@ body{font-size:15px}.nav button{font-size:14px;padding:13px 12px}.crumb,.status{
           <div><label for="apiKey">Your provider API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Used for this run only"></div>
           <div><label for="model">Model ID</label><input id="model" value="openai/gpt-oss-120b" required></div>
         </div>
-        <label for="responseStyle">Response style</label><select id="responseStyle"><option value="balanced">Balanced · clear explanation</option><option value="concise">Concise · short and direct</option><option value="detailed">Detailed · explain thoroughly</option><option value="steps">Step-by-step · numbered instructions</option><option value="code">Code-first · code before explanation</option><option value="creative">Creative · explore alternatives</option></select>\n        <div class="primary-row"><button class="btn" id="planBtn" type="button">Prepare my approach →</button><span class="privacy">Your API key is sent to your local EcoGraph server for the request. It is not stored in Relate.</span></div>
+        <label for="responseStyle">Response style</label><select id="responseStyle"><option value="balanced">Balanced · clear explanation</option><option value="concise">Concise · short and direct</option><option value="detailed">Detailed · explain thoroughly</option><option value="steps">Step-by-step · numbered instructions</option><option value="code">Code-first · code before explanation</option><option value="creative">Creative · explore alternatives</option></select>
+        <div class="primary-row"><button class="btn" id="planBtn" type="button">Prepare my approach →</button><span class="privacy">Your API key is sent to your local EcoGraph server for the request. It is not stored in Relate.</span></div>
       </div>
       <div class="error" id="planError"></div>
       <div class="plan" id="planCard" hidden>
@@ -234,19 +235,15 @@ function setView(name){
   memory:["Graph memory","Your connected AI history","See the records and relationships EcoGraph has actually stored.","Explore real interactions, task types, models and outcomes returned from Relate. Select a node to inspect its details."],
   activity:["Activity","Your recorded AI activity","A clear history of work saved to your graph.","Review the AI tasks you have recorded, including the model, outcome and usage source."]
  };
- if(!pages[name]) return;
+ if(!Object.prototype.hasOwnProperty.call(pages,name)) return;
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  const copy=pages[name];
  $("crumbName").textContent=copy[0];$("heroEyebrow").textContent=copy[1];$("heroTitle").textContent=copy[2];$("heroIntro").textContent=copy[3];
-
+ $("agentPanel").hidden=name!=="agent";
+ $("summaryPanel").hidden=name!=="agent";
+ $("patternsPanel").hidden=name!=="memory";
+ $("activityPanel").hidden=name!=="activity";
  const workspace=document.querySelector(".workspace");
- const side=document.querySelector(".side-panel");
- $("agentPanel").style.display=name==="agent"?"block":"none";
- $("summaryPanel").style.display=name==="agent"?"block":"none";
- $("patternsPanel").style.display=name==="memory"?"block":"none";
- $("activityPanel").style.display=name==="activity"?"block":"none";
- side.style.display=name==="agent"?"grid":"block";
- side.style.gridTemplateColumns="1fr";
  workspace.style.gridTemplateColumns=name==="agent"?"minmax(0,1.55fr) minmax(280px,.8fr)":"minmax(0,1fr)";
  workspace.style.maxWidth=name==="agent"?"none":"1050px";
  if(name==="activity") $("activityError").textContent="";
